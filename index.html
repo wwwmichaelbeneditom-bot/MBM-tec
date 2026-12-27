@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBM Tech Store</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f8;
+            color: #1f2937;
+            padding: 16px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0 24px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .brand-title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #0056b3 0%, #00a6ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title sup {
+            font-size: 11px;
+            vertical-align: top;
+            margin-left: 2px;
+            color: #6b7280;
+            -webkit-text-fill-color: #6b7280;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            background-color: #007bff;
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 10px;
+            margin-left: 4px;
+            -webkit-text-fill-color: #ffffff;
+        }
+
+        header p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #007bff;
+            background: #eef8ff;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            max-width: 900px;
+            margin: 0 auto 14px;
+        }
+
+        .action-btn {
+            background: #ffffff;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-btn.primary {
+            background: #007bff;
+            color: #ffffff;
+            border-color: #007bff;
+        }
+
+        .search-container {
+            max-width: 900px;
+            margin: 0 auto 16px;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #search-input:focus {
+            border-color: #007bff;
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn.active {
+            background: #007bff;
+            color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 14px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background: #ffffff;
+            padding: 16px 12px;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease;
+            cursor: pointer;
+        }
+
+        .app-card:active {
+            transform: scale(0.97);
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            background: #f8fafc;
+            border-radius: 14px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            overflow: hidden;
+            border: 1px solid #f1f5f9;
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .app-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #111827;
+            margin-bottom: 4px;
+            word-wrap: break-word;
+        }
+
+        .app-version {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 14px;
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            background-color: #007bff;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover, .download-btn:active {
+            background-color: #0056b3;
+        }
+
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #6b7280;
+            padding: 32px 0;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            border: none;
+            background: #f3f4f6;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: #4b5563;
+            margin: 16px 0;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .modal-meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .payment-box {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: left;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .payment-row:last-child {
+            border-bottom: none;
+        }
+
+        .copy-btn {
+            background: #e5e7eb;
+            color: #111827;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .fee-box {
+            background: #eef8ff;
+            color: #0056b3;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .admin-panel {
+            display: none;
+            max-width: 900px;
+            margin: 24px auto 0;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .pending-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-approve {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-reject {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .secret-dot {
+            background: transparent;
+            border: none;
+            color: #d1d5db;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 0 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="brand-title">MBM<sup>TM</sup><span class="brand-badge">✓</span> Tech Store</h1>
+        <p>Aplicativos e programas diretos para si</p>
+        <div class="verified-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"></path>
+            </svg>
+            <span>Verificado</span>
+        </div>
+    </header>
+
+    <div class="top-actions">
+        <button class="action-btn primary" onclick="openSubmitModal()">Publicar App / Produto</button>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Pesquisar aplicativos e programas..." oninput="renderApps()">
+    </div>
+
+    <nav class="categories" id="category-bar"></nav>
+
+    <main id="app-grid" class="grid-container"></main>
+
+    <section class="admin-panel" id="admin-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+                <h3>Painel ADM — Fila de Moderação</h3>
+                <p style="font-size:12px; color:#6b7280;">Sessão ativa: <span id="admin-email-label"></span></p>
+            </div>
+            <button class="action-btn" onclick="logoutAdmin()">Sair</button>
+        </div>
+        <div id="pending-list"></div>
+    </section>
+
+    <!-- Modal de Detalhes -->
+    <div class="modal" id="app-modal" onclick="closeModal(event, 'app-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal(null, 'app-modal')">✕</button>
+            <div class="app-icon" id="modal-icon" style="width: 72px; height: 72px; font-size: 32px;"></div>
+            <h2 id="modal-name" style="margin-bottom: 4px;"></h2>
+            <p id="modal-category" style="font-size: 12px; color: #007bff; font-weight: 600; margin-bottom: 12px;"></p>
+            <div class="modal-meta">
+                <span>Versão: <strong id="modal-ver"></strong></span>
+                <span>Tamanho: <strong id="modal-size"></strong></span>
+            </div>
+            <p class="modal-desc" id="modal-desc"></p>
+            <a href="#" id="modal-dl" class="download-btn" download>Baixar</a>
+        </div>
+    </div>
+
+    <!-- Modal de Submissão de Desenvolvedor -->
+    <div class="modal" id="submit-modal" onclick="closeModal(event, 'submit-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal(null, 'submit-modal')">✕</button>
+            <h2 style="margin-bottom:12px;">Submeter Produto</h2>
+
+            <div class="payment-box">
+                <p style="font-weight:700; color:#111827; margin-bottom:6px;">Contas Oficiais — Nome: Michael Mambo</p>
+                <div class="payment-row">
+                    <span><strong>M-Pesa:</strong> 842835675</span>
+                    <button type="button" class="copy-btn" onclick="copyValue('842835675', this)">Copiar</button>
+                </div>
+                <div class="payment-row">
+                    <span><strong>e-Mola:</strong> 872835675</span>
+                    <button type="button" class="copy-btn" onclick="copyValue('872835675', this)">Copiar</button>
+                </div>
+                <div class="payment-row">
+                    <span><strong>Millennium BIM — Conta:</strong> 357003457</span>
+                    <button type="button" class="copy-btn" onclick="copyValue('357003457', this)">Copiar</button>
+                </div>
+                <div class="payment-row">
+                    <span><strong>NIB (MZN):</strong> 000100000035700345757</span>
+                    <button type="button" class="copy-btn" onclick="copyValue('000100000035700345757', this)">Copiar</button>
+                </div>
+                <div class="payment-row">
+                    <span><strong>NUIB (MZN):</strong> 202410000485505</span>
+                    <button type="button" class="copy-btn" onclick="copyValue('202410000485505', this)">Copiar</button>
+                </div>
+            </div>
+
+            <form onsubmit="submitApp(event)">
+                <div class="form-group">
+                    <label>Nome do produto</label>
+                    <input type="text" id="sub-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select id="sub-category" onchange="updateFeePreview()" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Versão</label>
+                    <input type="text" id="sub-version" value="1.0.0" required>
+                </div>
+                <div class="form-group">
+                    <label>Tamanho (ex: 25 MB)</label>
+                    <input type="text" id="sub-size" value="25 MB" required>
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea id="sub-desc" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Link de download ou referência</label>
+                    <input type="text" id="sub-url" value="#" required>
+                </div>
+                <div class="form-group">
+                    <label>Mensagem completa da transferência (data, hora e referência)</label>
+                    <textarea id="sub-message" rows="3" required placeholder="Cole aqui a mensagem completa recebida..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Screenshot do comprovativo</label>
+                    <input type="file" id="sub-screenshot" accept="image/*" required>
+                </div>
+
+                <div class="fee-box" id="fee-preview">Taxa da categoria: 500 MT</div>
+                <button type="submit" class="download-btn">Enviar para Revisão Manual</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Discreto de Login ADM -->
+    <div class="modal" id="admin-login-modal" onclick="closeModal(event, 'admin-login-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal(null, 'admin-login-modal')">✕</button>
+            <h2 style="margin-bottom:12px;">Acesso Restrito</h2>
+            <form onsubmit="loginAdmin(event)">
+                <div class="form-group">
+                    <label>E-mail do ADM</label>
+                    <input type="email" id="admin-email" required placeholder="admin@exemplo.com">
+                </div>
+                <button type="submit" class="download-btn">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 MBM Tech <button class="secret-dot" title="Acesso" onclick="handleSecretDotClick()">•</button>
+    </footer>
+
+    <script>
+        const CATEGORY_FEES = {
+            "APK": 500,
+            "Redes Sociais": 500,
+            "Jogos": 500,
+            "Software": 500,
+            "Temas e Wallpapers": 100,
+            "Documentos e E-books": 100,
+            "Fontes e Tipografia": 100,
+            "Ativos de Design": 100,
+            "Templates de Negócios": 100,
+            "Música": 250,
+            "Vídeos e Videoclipes": 250,
+            "Efeitos Sonoros": 250,
+            "Plugins e Extensões": 250,
+            "Scripts e Modelos": 250,
+            "Fotografia e Stock": 250,
+            "Modificações (Mods) e Add-ons": 250,
+            "Cursos e Tutoriais": 500,
+            "Modelos 3D e Animações": 750
+        };
+
+        const CATEGORIES = ["Todos", ...Object.keys(CATEGORY_FEES)];
+        const ADMIN_EMAIL = "admin@mbmtech.local";
+
+        let apps = [
+            {
+                id: 1,
+                name: "Quick-market",
+                category: "APK",
+                version: "2.1.0",
+                size: "15 MB",
+                description: "Aplicativo de comunicação entre compradores e vendedores no Android.",
+                icon: "🛒",
+                downloadUrl: "#",
+                status: "approved"
+            }
+        ];
+
+        let currentCategory = "Todos";
+        let activeAdminEmail = null;
+
+        let clickCount = 0;
+        let lastClickTime = 0;
+
+        function handleSecretDotClick() {
+            const currentTime = Date.now();
+            if (currentTime - lastClickTime > 4000) {
+                clickCount = 0;
+            }
+            clickCount++;
+            lastClickTime = currentTime;
+
+            if (clickCount >= 8) {
+                clickCount = 0;
+                openAdminLogin();
+            }
+        }
+
+        function copyValue(text, btn) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+            }
+            const old = btn.textContent;
+            btn.textContent = "Copiado";
+            setTimeout(() => { btn.textContent = old; }, 1200);
+        }
+
+        function renderCategories() {
+            const bar = document.getElementById("category-bar");
+            const select = document.getElementById("sub-category");
+            bar.innerHTML = "";
+            select.innerHTML = "";
+
+            CATEGORIES.forEach((cat) => {
+                const btn = document.createElement("button");
+                btn.className = "cat-btn" + (cat === currentCategory ? " active" : "");
+                btn.textContent = cat;
+                btn.onclick = () => {
+                    currentCategory = cat;
+                    renderCategories();
+                    renderApps();
+                };
+                bar.appendChild(btn);
+
+                if (cat !== "Todos") {
+                    const opt = document.createElement("option");
+                    opt.value = cat;
+                    opt.textContent = `${cat} (${CATEGORY_FEES[cat]} MT)`;
+                    select.appendChild(opt);
+                }
+            });
+            updateFeePreview();
+        }
+
+        function updateFeePreview() {
+            const cat = document.getElementById("sub-category").value;
+            const fee = CATEGORY_FEES[cat] ?? 100;
+            document.getElementById("fee-preview").textContent = `Taxa da categoria: ${fee} MT`;
+        }
+
+        function renderApps() {
+            const grid = document.getElementById("app-grid");
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+            grid.innerHTML = "";
+
+            const approved = apps.filter(app => {
+                const okStatus = app.status === "approved";
+                const okCat = currentCategory === "Todos" || app.category === currentCategory;
+                const okSearch = !query ||
+                    app.name.toLowerCase().includes(query) ||
+                    app.description.toLowerCase().includes(query);
+                return okStatus && okCat && okSearch;
+            });
+
+            if (!approved.length) {
+                grid.innerHTML = '<div class="empty-msg">Nenhum item encontrado.</div>';
+                return;
+            }
+
+            approved.forEach(app => {
+                const card = document.createElement("div");
+                card.className = "app-card";
+                card.onclick = () => openModal(app);
+
+                const iconContent = app.icon && app.icon.startsWith("http")
+                    ? `<img src="${app.icon}" alt="${app.name}">`
+                    : (app.icon || "📦");
+
+                card.innerHTML = `
+                    <div>
+                        <div class="app-icon">${iconContent}</div>
+                        <div class="app-name">${app.name}</div>
+                        <div class="app-version">v${app.version}</div>
+                    </div>
+                    <a href="${app.downloadUrl}" class="download-btn" onclick="event.stopPropagation()" download>Baixar</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(app) {
+            document.getElementById("modal-icon").textContent = app.icon || "📦";
+            document.getElementById("modal-name").textContent = app.name;
+            document.getElementById("modal-category").textContent = app.category;
+            document.getElementById("modal-ver").textContent = app.version;
+            document.getElementById("modal-size").textContent = app.size;
+            document.getElementById("modal-desc").textContent = app.description;
+            document.getElementById("modal-dl").href = app.downloadUrl;
+            document.getElementById("app-modal").classList.add("active");
+        }
+
+        function openSubmitModal() {
+            document.getElementById("submit-modal").classList.add("active");
+        }
+
+        function submitApp(event) {
+            event.preventDefault();
+            const category = document.getElementById("sub-category").value;
+            const screenshotInput = document.getElementById("sub-screenshot");
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                apps.push({
+                    id: Date.now(),
+                    name: document.getElementById("sub-name").value.trim(),
+                    category,
+                    version: document.getElementById("sub-version").value.trim(),
+                    size: document.getElementById("sub-size").value.trim(),
+                    description: document.getElementById("sub-desc").value.trim(),
+                    downloadUrl: document.getElementById("sub-url").value.trim() || "#",
+                    message: document.getElementById("sub-message").value.trim(),
+                    screenshot: e.target.result,
+                    icon: "📦",
+                    feePaid: CATEGORY_FEES[category],
+                    status: "pending"
+                });
+                event.target.reset();
+                updateFeePreview();
+                closeModal(null, "submit-modal");
+                renderAdminPanel();
+                alert("Submetido com sucesso. Aguarda aprovação no painel de ADM.");
+            };
+
+            if (screenshotInput.files && screenshotInput.files[0]) {
+                reader.readAsDataURL(screenshotInput.files[0]);
+            }
+        }
+
+        function openAdminLogin() {
+            document.getElementById("admin-login-modal").classList.add("active");
+        }
+
+        function loginAdmin(event) {
+            event.preventDefault();
+            const email = document.getElementById("admin-email").value.trim().toLowerCase();
+            if (email !== ADMIN_EMAIL.toLowerCase()) {
+                alert("Acesso negado.");
+                return;
+            }
+            activeAdminEmail = email;
+            closeModal(null, "admin-login-modal");
+            document.getElementById("admin-email-label").textContent = activeAdminEmail;
+            document.getElementById("admin-panel").classList.add("active");
+            renderAdminPanel();
+        }
+
+        function logoutAdmin() {
+            activeAdminEmail = null;
+            document.getElementById("admin-panel").classList.remove("active");
+        }
+
+        function renderAdminPanel() {
+            const container = document.getElementById("pending-list");
+            if (!activeAdminEmail) return;
+
+            const pending = apps.filter(a => a.status === "pending");
+            if (!pending.length) {
+                container.innerHTML = '<p style="margin-top:12px; font-size:13px; color:#6b7280;">Sem submissões pendentes.</p>';
+                return;
+            }
+
+            container.innerHTML = pending.map(item => `
+                <div class="pending-item">
+                    <div>
+                        <strong>${item.name}</strong> — ${item.category} (${item.feePaid || CATEGORY_FEES[item.category]} MT)
+                        <div style="font-size:12px; color:#6b7280;">v${item.version} · ${item.size}</div>
+                        <p style="font-size:12px; color:#374151; margin-top:6px;"><strong>Mensagem:</strong> ${item.message}</p>
+                        ${item.screenshot ? `<div style="margin-top:8px;"><p style="font-size:12px;"><strong>Comprovativo:</strong></p><img src="${item.screenshot}" style="max-width: 200px; max-height: 200px; border-radius: 8px; margin-top: 4px;"></div>` : ''}
+                    </div>
+                    <div class="admin-actions">
+                        <button class="btn-approve" onclick="moderateApp(${item.id}, 'approved')">Aprovar</button>
+                        <button class="btn-reject" onclick="moderateApp(${item.id}, 'rejected')">Rejeitar</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function moderateApp(id, decision) {
+            apps = apps.map(a => a.id === id ? { ...a, status: decision } : a);
+            renderAdminPanel();
+            renderApps();
+        }
+
+        function closeModal(event, id) {
+            if (!event || event.target.id === id || event.target.classList.contains("close-btn")) {
+                document.getElementById(id).classList.remove("active");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCategories();
+            renderApps();
+        });
+    </script>
+</body>
+</html>
