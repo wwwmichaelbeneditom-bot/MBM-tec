@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBM Tech Store</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f8;
+            color: #1f2937;
+            padding: 16px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0 24px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .brand-title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #0056b3 0%, #00a6ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title sup {
+            font-size: 11px;
+            vertical-align: top;
+            margin-left: 2px;
+            color: #6b7280;
+            -webkit-text-fill-color: #6b7280;
+        }
+
+        header p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        /* Barra de pesquisa */
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto 16px;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #search-input:focus {
+            border-color: #007bff;
+        }
+
+        /* Menu de categorias */
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn.active {
+            background: #007bff;
+            color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Grade de Apps */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 14px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background: #ffffff;
+            padding: 16px 12px;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease;
+            cursor: pointer;
+        }
+
+        .app-card:active {
+            transform: scale(0.97);
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            background: #f8fafc;
+            border-radius: 14px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            overflow: hidden;
+            border: 1px solid #f1f5f9;
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .app-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #111827;
+            margin-bottom: 4px;
+            word-wrap: break-word;
+        }
+
+        .app-version {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 14px;
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            background-color: #007bff;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover, .download-btn:active {
+            background-color: #0056b3;
+        }
+
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #6b7280;
+            padding: 32px 0;
+            font-size: 14px;
+        }
+
+        /* Modal de detalhes */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            border: none;
+            background: #f3f4f6;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: #4b5563;
+            margin: 16px 0;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .modal-meta {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="brand-title">MBM<sup>TM</sup> Tech Store</h1>
+        <p>Aplicativos e programas diretos para si</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Pesquisar aplicativos e programas..." oninput="filterApps()">
+    </div>
+
+    <!-- Categorias -->
+    <nav class="categories" id="category-bar">
+        <button class="cat-btn active" onclick="setCategory('Todos', this)">Todos</button>
+        <button class="cat-btn" onclick="setCategory('APK', this)">APK</button>
+        <button class="cat-btn" onclick="setCategory('Software', this)">Software</button>
+        <button class="cat-btn" onclick="setCategory('Jogos', this)">Jogos</button>
+        <button class="cat-btn" onclick="setCategory('Música', this)">Música</button>
+    </nav>
+
+    <!-- Grade de Apps -->
+    <main id="app-grid" class="grid-container"></main>
+
+    <!-- Modal de Detalhes -->
+    <div class="modal" id="app-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div class="app-icon" id="modal-icon" style="width: 72px; height: 72px; font-size: 32px;"></div>
+            <h2 id="modal-name" style="margin-bottom: 4px;"></h2>
+            <p id="modal-category" style="font-size: 12px; color: #007bff; font-weight: 600; margin-bottom: 12px;"></p>
+            
+            <div class="modal-meta">
+                <span>Versão: <strong id="modal-ver"></strong></span>
+                <span>Tamanho: <strong id="modal-size"></strong></span>
+            </div>
+
+            <p class="modal-desc" id="modal-desc"></p>
+
+            <a href="#" id="modal-dl" class="download-btn" download>Baixar</a>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 MBM Tech
+    </footer>
+
+    <script>
+        const apps = [
+            {
+                name: "Quick-market",
+                category: "APK",
+                version: "2.1.0",
+                size: "15 MB",
+                description: "Aplicativo ágil para gestão de vendas e inventário direto no seu dispositivo Android.",
+                icon: "🛒",
+                downloadUrl: "#"
+            },
+            {
+                name: "MBM Player Pro",
+                category: "Software",
+                version: "1.0.4",
+                size: "42 MB",
+                description: "Leitor de multimédia avançado para computadores, com suporte a alta definição e equalizador.",
+                icon: "💻",
+                downloadUrl: "#"
+            },
+            {
+                name: "Batida Perfeita",
+                category: "Música",
+                version: "3.5",
+                size: "8 MB",
+                description: "Editor e criador de loops musicais intuitivo para produtores independentes.",
+                icon: "🎵",
+                downloadUrl: "#"
+            },
+            {
+                name: "Aventura Espacial",
+                category: "Jogos",
+                version: "0.9 Beta",
+                size: "128 MB",
+                description: "Jogo de exploração espacial com gráficos leves otimizados para qualquer hardware.",
+                icon: "🎮",
+                downloadUrl: "#"
+            }
+        ];
+
+        let currentCategory = 'Todos';
+
+        function renderApps() {
+            const grid = document.getElementById('app-grid');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = apps.filter(app => {
+                const matchesCategory = currentCategory === 'Todos' || app.category === currentCategory;
+                const matchesSearch = app.name.toLowerCase().includes(searchQuery) || 
+                                      app.description.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-msg">Nenhum item encontrado.</div>';
+                return;
+            }
+
+            filtered.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'app-card';
+                card.onclick = () => openModal(app);
+
+                const iconContent = app.icon.startsWith('http')
+                    ? `<img src="${app.icon}" alt="${app.name}">`
+                    : app.icon;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="app-icon">${iconContent}</div>
+                        <div class="app-name">${app.name}</div>
+                        <div class="app-version">v${app.version}</div>
+                    </div>
+                    <a href="${app.downloadUrl}" class="download-btn" onclick="event.stopPropagation()" download>Baixar</a>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function setCategory(category, btnElement) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderApps();
+        }
+
+        function openModal(app) {
+            const iconContent = app.icon.startsWith('http')
+                ? `<img src="${app.icon}" alt="${app.name}">`
+                : app.icon;
+
+            document.getElementById('modal-icon').innerHTML = iconContent;
+            document.getElementById('modal-name').textContent = app.name;
+            document.getElementById('modal-category').textContent = app.category;
+            document.getElementById('modal-ver').textContent = app.version;
+            document.getElementById('modal-size').textContent = app.size;
+            document.getElementById('modal-desc').textContent = app.description;
+            document.getElementById('modal-dl').href = app.downloadUrl;
+
+            document.getElementById('app-modal').classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'app-modal' || event.target.classList.contains('close-btn')) {
+                document.getElementById('app-modal').classList.remove('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => renderApps());
+    </script>
+</body>
+</html>
