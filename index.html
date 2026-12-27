@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBM Tech Store</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f8;
+            color: #1f2937;
+            padding: 16px;
+        }
+
+        header {
+            text-align: center;
+            padding: 16px 0 24px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: #0056b3;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* Filtro discreto de categorias (pronto para o futuro) */
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .cat-btn.active {
+            background: #007bff;
+            color: #ffffff;
+        }
+
+        /* Grade de Aplicativos */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 14px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background: #ffffff;
+            padding: 16px 12px;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease;
+        }
+
+        .app-card:active {
+            transform: scale(0.97);
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            background: #e9ecef;
+            border-radius: 14px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            overflow: hidden;
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .app-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #111827;
+            margin-bottom: 14px;
+            word-wrap: break-word;
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            background-color: #007bff;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover, .download-btn:active {
+            background-color: #0056b3;
+        }
+
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #6b7280;
+            padding: 32px 0;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MBM Tech Store</h1>
+        <p>Aplicativos diretos e seguros</p>
+    </header>
+
+    <!-- Categorias (discretas) -->
+    <nav class="categories" id="category-bar">
+        <button class="cat-btn active" onclick="filterApps('Todos', this)">Todos</button>
+        <button class="cat-btn" onclick="filterApps('Utilitários', this)">Utilitários</button>
+        <button class="cat-btn" onclick="filterApps('Jogos', this)">Jogos</button>
+        <button class="cat-btn" onclick="filterApps('Música', this)">Música</button>
+    </nav>
+
+    <!-- Grade de Apps -->
+    <main id="app-grid" class="grid-container"></main>
+
+    <footer>
+        &copy; 2026 MBM Tech
+    </footer>
+
+    <script>
+        // LISTA DE APLICATIVOS (Depois ligaremos isto diretamente ao Supabase)
+        // Para usar uma imagem no ícone, basta colocar o link dela em "icon" começando com "http"
+        const apps = [
+            {
+                name: "Quick-market",
+                category: "Utilitários",
+                icon: "🛒",
+                downloadUrl: "#" // Cole aqui o link direto do APK no Supabase
+            },
+            {
+                name: "App Exemplo 2",
+                category: "Música",
+                icon: "🎵",
+                downloadUrl: "#"
+            },
+            {
+                name: "Jogo Exemplo",
+                category: "Jogos",
+                icon: "🎮",
+                downloadUrl: "#"
+            }
+        ];
+
+        function renderApps(category = 'Todos') {
+            const grid = document.getElementById('app-grid');
+            grid.innerHTML = '';
+
+            const filtered = category === 'Todos' 
+                ? apps 
+                : apps.filter(app => app.category === category);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-msg">Nenhum aplicativo nesta categoria ainda.</div>';
+                return;
+            }
+
+            filtered.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'app-card';
+
+                // Verifica se o ícone é uma imagem (URL) ou um emoji
+                const iconContent = app.icon.startsWith('http')
+                    ? `<img src="${app.icon}" alt="${app.name}">`
+                    : app.icon;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="app-icon">${iconContent}</div>
+                        <div class="app-name">${app.name}</div>
+                    </div>
+                    <a href="${app.downloadUrl}" class="download-btn" download>Baixar APK</a>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function filterApps(category, btnElement) {
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderApps(category);
+        }
+
+        // Inicia a loja exibindo todos os aplicativos imediatamente
+        document.addEventListener('DOMContentLoaded', () => renderApps('Todos'));
+    </script>
+</body>
+</html>
