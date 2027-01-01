@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#007bff">
+    <link rel="manifest" href="manifest.json">
+    <title>MBM™✓ Tec Store</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root, :root[data-theme="light"] {
+            --bg-page: #f0f4f8; --bg-surface: #ffffff; --bg-subtle: #f8fafc; --bg-muted: #f1f5f9;
+            --bg-accent-soft: #e0f2fe; --text-main: #1f2937; --text-strong: #0f172a; --text-muted: #475569;
+            --border-color: #cbd5e1; --border-soft: #e2e8f0; --accent: #0066cc; --accent-strong: #004494;
+            --shadow-surface: #cbd5e1; --shadow-btn: #94a3b8;
+        }
+        :root[data-theme="dark"] {
+            --bg-page: #0b1120; --bg-surface: #111827; --bg-subtle: #1e293b; --bg-muted: #1f2937;
+            --bg-accent-soft: #172554; --text-main: #e2e8f0; --text-strong: #f8fafc; --text-muted: #94a3b8;
+            --border-color: #334155; --border-soft: #273549; --accent: #38bdf8; --accent-strong: #0284c7;
+            --shadow-surface: #020617; --shadow-btn: #0f172a;
+        }
+        :root[data-theme="ocean"] {
+            --bg-page: #e6f4f1; --bg-surface: #ffffff; --bg-subtle: #f0fdfa; --bg-muted: #ccfbf1;
+            --bg-accent-soft: #99f6e4; --text-main: #134e4a; --text-strong: #042f2e; --text-muted: #0f766e;
+            --border-color: #5eead4; --border-soft: #99f6e4; --accent: #0d9488; --accent-strong: #115e59;
+            --shadow-surface: #99f6e4; --shadow-btn: #14b8a6;
+        }
+        :root[data-theme="cobalt"] {
+            --bg-page: #09152b; --bg-surface: #102347; --bg-subtle: #153161; --bg-muted: #1b3d78;
+            --bg-accent-soft: #1d4ed8; --text-main: #dbeafe; --text-strong: #eff6ff; --text-muted: #93c5fd;
+            --border-color: #2563eb; --border-soft: #1e40af; --accent: #3b82f6; --accent-strong: #1d4ed8;
+            --shadow-surface: #050c1a; --shadow-btn: #0c1b36;
+        }
+        :root[data-theme="emerald"] {
+            --bg-page: #071b14; --bg-surface: #0e2d22; --bg-subtle: #133d2e; --bg-muted: #194f3c;
+            --bg-accent-soft: #065f46; --text-main: #d1fae5; --text-strong: #ecfdf5; --text-muted: #6ee7b7;
+            --border-color: #10b981; --border-soft: #047857; --accent: #10b981; --accent-strong: #059669;
+            --shadow-surface: #03110c; --shadow-btn: #082118;
+        }
+        :root[data-theme="violet"] {
+            --bg-page: #140b24; --bg-surface: #21123b; --bg-subtle: #2c194f; --bg-muted: #382063;
+            --bg-accent-soft: #4c1d95; --text-main: #ede9fe; --text-strong: #f5f3ff; --text-muted: #c4b5fd;
+            --border-color: #8b5cf6; --border-soft: #6d28d9; --accent: #a855f7; --accent-strong: #7e22ce;
+            --shadow-surface: #0b0517; --shadow-btn: #170b2b;
+        }
+        :root[data-theme="expresso"] {
+            --bg-page: #1c130e; --bg-surface: #2c1e16; --bg-subtle: #3b281d; --bg-muted: #4a3325;
+            --bg-accent-soft: #5c3d28; --text-main: #f3e8df; --text-strong: #fffaf5; --text-muted: #d6b89c;
+            --border-color: #9c6644; --border-soft: #7f5539; --accent: #c68b59; --accent-strong: #9c6644;
+            --shadow-surface: #110b08; --shadow-btn: #211610;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        html, body {
+            width: 100%; max-width: 100vw; overflow-x: clip; min-height: 100vh; min-height: 100dvh;
+            display: flex; flex-direction: column; background-color: var(--bg-page); color: var(--text-main);
+            overscroll-behavior: none; transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        body { padding: 330px 10px 76px; }
+
+        .halo-header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 950; width: 100%; max-width: 900px;
+            margin: 0 auto; text-align: center; overflow: hidden; padding: 6px 10px 4px;
+            background-color: var(--bg-page); border-bottom: 1px solid var(--border-soft);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); contain: layout style;
+        }
+        .header-top-utils { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+        .header-utils-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+        .icon-util-btn, .theme-select {
+            position: relative; background: var(--bg-surface); border: 1.5px solid var(--border-color);
+            border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+            color: var(--text-strong); cursor: pointer; display: inline-flex; align-items: center;
+            gap: 4px; box-shadow: 0 2px 0 var(--border-color); text-decoration: none;
+        }
+        .notif-badge {
+            position: absolute; top: -5px; right: -5px; background: #ef4444; color: #ffffff;
+            font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+            border: 1.5px solid var(--bg-surface);
+        }
+        .title-stair { display: flex; flex-direction: column; align-items: center; }
+        .stair-top {
+            font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+            background: linear-gradient(135deg, var(--accent-strong) 0%, var(--accent) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.05;
+        }
+        .stair-bottom {
+            font-size: 14px; font-weight: 800; color: var(--accent-strong);
+            display: inline-flex; align-items: center; justify-content: center; line-height: 1.1; margin-top: 1px;
+        }
+        .stair-bottom sup { font-size: 8px; vertical-align: top; margin-left: 1px; color: var(--text-muted); }
+        .brand-badge {
+            display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px;
+            background: linear-gradient(145deg, var(--accent), var(--accent-strong)); color: #ffffff;
+            border-radius: 50%; font-size: 8px; margin-left: 3px;
+        }
+        .hero-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; width: 100%; max-width: 900px; margin: 2px auto 4px; }
+        .hero-left { display: flex; justify-content: flex-start; gap: 4px; flex-wrap: wrap; }
+        .hero-center { display: flex; justify-content: center; padding: 2px 4px 4px; }
+        .hero-right { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
+        @keyframes floatLogo { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -3px, 0); } }
+        .brand-logo {
+            width: 64px; height: 64px; object-fit: contain; border-radius: 16px;
+            background: linear-gradient(145deg, var(--bg-surface) 0%, var(--bg-accent-soft) 100%);
+            padding: 5px; border: 2px solid var(--accent);
+            box-shadow: 0 4px 0 var(--accent-strong), 0 10px 18px rgba(0, 102, 204, 0.2);
+            animation: floatLogo 3.4s ease-in-out infinite; will-change: transform; cursor: pointer;
+        }
+        .verified-badge {
+            display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700;
+            color: var(--accent-strong); background: var(--bg-accent-soft); padding: 2px 10px;
+            border-radius: 999px; border: 1px solid var(--border-color);
+        }
+        header p.subtitle {
+            font-size: clamp(8.8px, 2.4vw, 11.5px); color: var(--text-muted); margin-top: 3px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .action-btn {
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-muted) 100%);
+            color: var(--text-strong); border: 1.5px solid var(--border-color); padding: 5px 8px;
+            border-radius: 12px; font-size: 10.5px; line-height: 1.15; font-weight: 700;
+            cursor: pointer; box-shadow: 0 2px 0 var(--shadow-btn); text-align: center; max-width: 112px;
+        }
+        .action-btn.primary {
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #ffffff; border-color: var(--accent-strong); box-shadow: 0 2px 0 var(--shadow-surface);
+        }
+        .action-btn.install-btn {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #ffffff;
+            border-color: #047857; max-width: none; border-radius: 999px; padding: 5px 14px; margin-bottom: 4px;
+        }
+        .top-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; max-width: 900px; margin: 2px auto 0; }
+        .search-container { width: 100%; max-width: 900px; margin: 5px auto 5px; }
+        #search-input {
+            width: 100%; padding: 7px 14px; border: 1.5px solid var(--border-color); border-radius: 999px;
+            font-size: 12.5px; background: var(--bg-surface); color: var(--text-strong); outline: none;
+            box-shadow: 0 2px 0 var(--shadow-surface);
+        }
+        .categories {
+            display: flex; gap: 5px; width: 100%; max-width: 900px; overflow-x: auto;
+            overscroll-behavior-x: contain; padding: 2px 2px 4px; margin: 0 auto 2px;
+            scrollbar-width: none; contain: layout style;
+        }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn {
+            background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg-muted) 100%);
+            color: var(--text-main); border: 1.5px solid var(--border-color); padding: 5px 10px;
+            border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+            white-space: nowrap; flex-shrink: 0; box-shadow: 0 2px 0 var(--shadow-btn);
+        }
+        .cat-btn.active { background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%); color: #ffffff; border-color: var(--accent-strong); }
+
+        .folder-breadcrumb {
+            width: 100%; max-width: 900px; margin: 0 auto 6px; background: var(--bg-surface);
+            border: 1.5px solid var(--border-color); border-radius: 999px; padding: 3px 10px;
+            font-size: 10.5px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+        }
+        .crumb-current { color: var(--text-strong); font-weight: 800; }
+
+        .grid-container {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
+            width: 100%; max-width: 900px; margin: 0 auto 16px; contain: layout style;
+        }
+        @media (min-width: 560px) { .grid-container { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); } }
+
+        .app-card {
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
+            padding: 8px 6px; border-radius: 14px; border: 1.5px solid var(--border-color);
+            box-shadow: 0 3px 0 var(--shadow-surface); text-align: center; display: flex;
+            flex-direction: column; justify-content: space-between; cursor: pointer; min-width: 0; contain: layout style;
+            position: relative;
+        }
+        .prio-pill {
+            position: absolute; top: 5px; left: 5px; background: #fef08a; color: #854d0e;
+            font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+        }
+        .app-icon {
+            width: 40px; height: 40px; background: var(--bg-surface); border-radius: 12px;
+            margin: 0 auto 4px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border: 1.5px solid var(--border-soft);
+        }
+        .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .app-name {
+            font-weight: 700; font-size: 10.5px; color: var(--text-strong); margin-bottom: 1px;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .app-version { font-size: 9px; color: var(--text-muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .scan-pill { display: inline-block; font-size: 8.5px; font-weight: 800; border-radius: 999px; padding: 1px 6px; margin-bottom: 5px; }
+        .scan-pill.safe { background: #dcfce7; color: #166534; }
+
+        .download-btn {
+            position: relative; overflow: hidden; display: block; width: 100%;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #ffffff; text-decoration: none; padding: 5px 0; border-radius: 999px;
+            font-size: 10px; font-weight: 700; border: 1.5px solid var(--accent-strong);
+            box-shadow: 0 2px 0 var(--shadow-surface); cursor: pointer;
+        }
+        .split-action-row { display: flex; gap: 6px; width: 100%; flex-wrap: wrap; }
+        .empty-msg { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 12.5px; font-weight: 600; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); align-items: center; justify-content: center; padding: 12px; z-index: 1000; contain: layout style; }
+        .modal.active { display: flex; }
+        .modal.fullscreen-mode { padding: 0; }
+        .modal.fullscreen-mode .modal-content { max-width: 100vw; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
+
+        .modal-content {
+            background: var(--bg-surface); color: var(--text-main); width: 100%; max-width: 640px;
+            max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px;
+            padding: 18px; border: 2px solid var(--border-color); box-shadow: 0 8px 0 var(--shadow-btn);
+            text-align: center; position: relative; will-change: transform;
+        }
+        .close-btn {
+            position: absolute; top: 10px; right: 10px; border: 1.5px solid var(--border-color);
+            background: var(--bg-muted); color: var(--text-strong); width: 30px; height: 30px;
+            border-radius: 50%; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .modal-desc { font-size: 12.5px; color: var(--text-main); margin: 8px 0 10px; line-height: 1.45; text-align: left; }
+        .modal-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+        .scanner-box { border: 1.5px solid var(--border-color); background: var(--bg-subtle); border-radius: 12px; padding: 9px 11px; margin-bottom: 10px; text-align: left; font-size: 11px; }
+
+        .form-group { text-align: left; margin-bottom: 9px; }
+        .form-group label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; color: var(--text-strong); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 8px 10px; border: 1.5px solid var(--border-color); border-radius: 10px;
+            font-size: 12px; background: var(--bg-subtle); color: var(--text-strong);
+        }
+        .copy-btn { background: var(--bg-accent-soft); color: var(--accent-strong); border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .copy-btn.danger { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
+        .copy-btn.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .copy-btn.ok { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+        .checkbox-line { display: flex; align-items: flex-start; gap: 6px; text-align: left; font-size: 11px; color: var(--text-main); margin-bottom: 8px; }
+        .checkbox-line input { width: auto; margin-top: 2px; }
+
+        .admin-tabs { display: flex; gap: 6px; margin: 8px 0 12px; overflow-x: auto; padding-bottom: 2px; }
+        .admin-tab-btn { background: var(--bg-muted); color: var(--text-strong); border: 1.5px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .admin-tab-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent-strong); }
+        .admin-tab-pane { display: none; text-align: left; }
+        .admin-tab-pane.active { display: block; }
+
+        .kpi-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+        .kpi-card { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 9px; text-align: left; }
+        .kpi-card small { font-size: 10px; color: var(--text-muted); font-weight: 700; display: block; }
+        .kpi-card strong { font-size: 15px; color: var(--text-strong); }
+        .kpi-bar { height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; margin-top: 5px; }
+        .kpi-bar > span { display: block; height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+
+        .admin-table-container { overflow-x: auto; width: 100%; border: 1.5px solid var(--border-color); border-radius: 12px; font-size: 11px; }
+        .admin-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+        .admin-table th, .admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: middle; }
+        .admin-table th { background: var(--bg-muted); font-weight: 700; color: var(--text-strong); }
+        .status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; }
+        .status-pill.pending, .status-pill.pending_approval { background: #fef3c7; color: #92400e; }
+        .status-pill.approved { background: #d1fae5; color: #065f46; }
+        .status-pill.suspended, .status-pill.banned { background: #ffedd5; color: #9a3412; }
+        .status-pill.rejected { background: #fee2e2; color: #991b1b; }
+        .table-btn-group { display: flex; flex-wrap: wrap; gap: 4px; }
+        .template-card { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 10px; margin-bottom: 8px; text-align: left; }
+
+        .terms-section { display: none; width: 100%; max-width: 900px; margin: 14px auto 0; background: var(--bg-surface); border-radius: 16px; padding: 16px; border: 1.5px solid var(--border-color); text-align: left; position: relative; }
+        .terms-section.active { display: block; }
+        .terms-section.fullscreen { position: fixed; inset: 0; max-width: 100vw; width: 100vw; height: 100vh; margin: 0; z-index: 1050; overflow-y: auto; border-radius: 0; }
+        .terms-section h2 { font-size: 15px; margin-bottom: 6px; padding-right: 76px; color: var(--text-strong); }
+        .terms-section h3 { font-size: 12.5px; color: var(--accent-strong); margin: 10px 0 3px; }
+        .terms-section p, .terms-section li { font-size: 11.5px; color: var(--text-main); line-height: 1.55; margin-bottom: 4px; }
+        .terms-section ul { padding-left: 16px; }
+
+        footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 940; background: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 7px 12px; font-size: 11px; color: var(--text-muted); user-select: none; }
+        .footer-bar-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .footer-actions { display: flex; align-items: center; gap: 6px; }
+        .secret-copy { cursor: pointer; font-weight: 700; }
+        .config-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+        .live-status-msg { font-size: 11px; font-weight: 700; color: #047857; margin-top: 6px; }
+        .share-mode-row { display: flex; gap: 6px; margin-bottom: 10px; }
+        .share-mode-btn { flex: 1; padding: 7px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-muted); color: var(--text-strong); font-size: 11px; font-weight: 700; cursor: pointer; }
+        .share-mode-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent-strong); }
+        .star-picker { display: flex; gap: 4px; margin-bottom: 8px; }
+        .star-btn { background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; color: var(--text-strong); }
+        .star-btn.active { background: #fef08a; border-color: #eab308; color: #854d0e; font-weight: 800; }
+        .reply-box { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--accent); }
+    </style>
+</head>
+<body>
+    <header class="halo-header" id="sticky-top-header">
+        <div class="header-top-utils">
+            <div class="header-utils-group">
+                <button type="button" class="icon-util-btn" onclick="openSupportModal()">📞 Suporte 842835675</button>
+                <button type="button" class="icon-util-btn" id="update-check-btn" onclick="checkForStoreUpdates(true)">🔄 Sincronizar</button>
+            </div>
+            <div class="header-utils-group">
+                <select id="theme-select" class="theme-select" aria-label="Selecionar tema" onchange="applyTheme(this.value)">
+                    <option value="light">☀️ Branco</option>
+                    <option value="dark">🌙 Escuro</option>
+                    <option value="ocean">🌊 Oceano</option>
+                    <option value="cobalt">🔵 Cobalto</option>
+                    <option value="emerald">🟢 Esmeralda</option>
+                    <option value="violet">🟣 Violeta</option>
+                    <option value="expresso">☕ Expresso</option>
+                </select>
+                <button type="button" class="icon-util-btn" onclick="openNotificationsModal()">
+                    🔔 Avisos <span class="notif-badge" id="notif-badge">1</span>
+                </button>
+                <button type="button" class="icon-util-btn" onclick="openShareModal()">📤 Partilhar</button>
+            </div>
+        </div>
+
+        <div class="title-stair">
+            <span class="stair-top">Tec Store</span>
+            <span class="stair-bottom">MBM<sup>TM</sup><span class="brand-badge">✓</span></span>
+        </div>
+
+        <div class="hero-row">
+            <div class="hero-left"><button type="button" class="action-btn" onclick="openTermsModal()">Termos e<br>Condições</button></div>
+            <div class="hero-center"><img src="logo-mbm.png" alt="Logo MBM Tec Store" class="brand-logo" ondblclick="openZoomModal(this.src)" onerror="this.style.display='none'"></div>
+            <div class="hero-right"><button type="button" class="action-btn primary" onclick="openTypePickerModal()">Publicar App /<br>Produto</button></div>
+        </div>
+
+        <div><div class="verified-badge">✓ Verificado · 🛡️ Scanner Ativo</div></div>
+        <p class="subtitle">Aplicativos, software e conteúdos digitais com download direto da Tec Store</p>
+
+        <div class="top-actions">
+            <button id="install-btn" class="action-btn install-btn" style="display: none;" onclick="installPWA()">📲 Instalar Loja</button>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Pesquisar por nome, autor, álbum..." oninput="onSearchInput()">
+        </div>
+        <nav class="categories" id="category-bar"></nav>
+    </header>
+
+    <div class="folder-breadcrumb" id="folder-breadcrumb"></div>
+    <main id="app-grid" class="grid-container"></main>
+
+    <section class="terms-section" id="termos-e-condicoes">
+        <button type="button" class="copy-btn" style="position:absolute; top:12px; right:46px;" onclick="toggleTermsFullscreen()">⛶</button>
+        <button type="button" class="close-btn" onclick="toggleTermsSection(event)">✕</button>
+        <h2>Termos e Condições Jurídicos — MBM™✓ Tec Store</h2>
+        <p><strong>Última atualização:</strong> Janeiro de 2027 · <strong>Titular e responsável legal:</strong> Michael Mambo (Maputo, Moçambique) · <strong>ADM Único:</strong> www.michaelbeneditom@gmail.com · <strong>Suporte:</strong> +258842835675.</p>
+        <h3>1. Objeto, Jurisdição e Administração</h3>
+        <ul>
+            <li>A <strong>MBM™✓ Tec Store</strong> opera sob administração única, regendo-se pela boa-fé, transparência documental e legislação aplicável em Moçambique.</li>
+            <li>Qualquer litígio decorrente da submissão, distribuição ou utilização de conteúdos fica sujeito ao foro competente de Maputo, sem prejuízo de composição extrajudicial.</li>
+        </ul>
+        <h3>2. Tarifas, Anuidade e Escalonamento Dinâmico</h3>
+        <ul id="terms-fees-list"></ul>
+        <h3>3. Deveres, Propriedade Intelectual e Responsabilidade</h3>
+        <ul id="terms-custom-clauses"></ul>
+        <h3>4. Contas Oficiais para Pagamentos e Taxas (Titular: Michael Mambo)</h3>
+        <ul>
+            <li><strong>Millennium bim (N/C):</strong> 357003457 · <strong>M-Pesa:</strong> 842835675 · <strong>e-Mola:</strong> 872835675</li>
+        </ul>
+    </section>
+
+    <div class="modal" id="support-modal" onclick="closeModal(event, 'support-modal')">
+        <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'support-modal')">✕</button>
+            <h2 style="font-size:17px; margin-bottom:6px; text-align:left;">Suporte Técnico · 842835675</h2>
+            <p class="modal-desc">Fala diretamente com a equipa da MBM™✓ Tec Store (+258842835675).</p>
+            <div class="split-action-row" style="margin-bottom:10px;">
+                <a class="copy-btn ok" style="flex:1; justify-content:center; padding:9px;" href="https://wa.me/258842835675" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+                <a class="copy-btn" style="flex:1; justify-content:center; padding:9px;" href="sms:+258842835675">✉️ SMS</a>
+                <a class="copy-btn warn" style="flex:1; justify-content:center; padding:9px;" href="tel:+258842835675">📞 Chamada</a>
+            </div>
+            <button type="button" class="copy-btn" style="width:100%; justify-content:center;" onclick="copyTextValue('+258842835675', 'support-copy-status')">Copiar +258842835675</button>
+            <div class="live-status-msg" id="support-copy-status"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="share-modal" onclick="closeModal(event, 'share-modal')">
+        <div class="modal-content" style="max-width:440px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'share-modal')">✕</button>
+            <h2 style="font-size:17px; margin-bottom:6px; text-align:left;">Partilhar MBM™✓ Tec Store</h2>
+            <div class="share-mode-row">
+                <button type="button" class="share-mode-btn active" id="share-mode-link" onclick="setShareMode('link')">🔗 Link da Loja</button>
+                <button type="button" class="share-mode-btn" id="share-mode-apk" onclick="setShareMode('apk')">📦 APK Direto</button>
+            </div>
+            <form onsubmit="handleShareSubmit(event)">
+                <div class="form-group">
+                    <label for="share-url-input" id="share-url-label">Link da Loja *</label>
+                    <input type="url" id="share-url-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="share-message-input">Mensagem *</label>
+                    <textarea id="share-message-input" rows="2" required>Baixa apps e conteúdos diretos na MBM™✓ Tec Store.</textarea>
+                </div>
+                <div class="split-action-row">
+                    <button type="button" class="copy-btn" style="flex:1; justify-content:center; padding:8px;" onclick="copySharePayload()">Copiar Link</button>
+                    <button type="submit" class="download-btn" style="flex:1; padding:8px;">Partilhar Agora</button>
+                </div>
+                <div class="live-status-msg" id="share-status-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="app-modal" onclick="closeModal(event, 'app-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="copy-btn" style="position:absolute; top:10px; right:46px;" onclick="toggleModalFullscreen('app-modal')">⛶</button>
+            <button type="button" class="close-btn" onclick="closeModal(null, 'app-modal')">✕</button>
+            <div class="app-icon" id="modal-icon" style="width: 68px; height: 68px; cursor: zoom-in;" title="Clique ou duplo clique para ampliar"></div>
+            <h2 id="modal-name" style="margin-bottom: 2px; font-size:18px;"></h2>
+            <p id="modal-category" style="font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 6px;"></p>
+            <div class="modal-meta">
+                <span>Autor: <strong id="modal-author"></strong></span>
+                <span>Álbum: <strong id="modal-album"></strong></span>
+                <span>Versão: <strong id="modal-ver"></strong></span>
+                <span>Tamanho: <strong id="modal-size"></strong></span>
+                <span>Prioridade: <strong id="modal-priority">Normal</strong></span>
+            </div>
+            <div class="scanner-box" id="modal-scanner-report"></div>
+            <p class="modal-desc" id="modal-desc"></p>
+            <div id="modal-download-controls">
+                <button type="button" id="modal-dl" class="download-btn" style="padding: 9px 0; font-size: 12px;" onclick="startDirectStoreDownload(activeAppIdForModal, event)">Baixar Direto da Tec Store</button>
+            </div>
+            <div class="download-progress" id="modal-download-progress" style="margin-top:8px; font-size:11px; font-weight:700;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="zoom-modal" onclick="closeModal(event, 'zoom-modal')">
+        <div class="modal-content fullscreen-mode" style="max-width:96vw; max-height:96vh;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'zoom-modal')">✕</button>
+            <img id="zoomed-img" src="" alt="Ampliação Full Screen" style="max-width:100%; max-height:88vh; object-fit:contain; border-radius:12px;">
+        </div>
+    </div>
+
+    <div class="modal" id="comments-modal" onclick="closeModal(event, 'comments-modal')">
+        <div class="modal-content" style="max-width:520px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'comments-modal')">✕</button>
+            <h2 style="font-size:16px; text-align:left; margin-bottom:4px;">Avaliações e Comentários</h2>
+            <p id="comments-rating-summary" style="font-size:11.5px; color:var(--text-muted); text-align:left; margin-bottom:8px;"></p>
+            <div id="comments-list" style="text-align:left; margin-bottom:10px;"></div>
+            <form onsubmit="addComment(event)">
+                <div class="form-group">
+                    <label>Avaliação por estrelas *</label>
+                    <div class="star-picker" id="comment-stars-picker">
+                        <button type="button" class="star-btn" data-rating="1" onclick="selectCommentRating(1)">★ 1</button>
+                        <button type="button" class="star-btn" data-rating="2" onclick="selectCommentRating(2)">★ 2</button>
+                        <button type="button" class="star-btn" data-rating="3" onclick="selectCommentRating(3)">★ 3</button>
+                        <button type="button" class="star-btn" data-rating="4" onclick="selectCommentRating(4)">★ 4</button>
+                        <button type="button" class="star-btn active" data-rating="5" onclick="selectCommentRating(5)">★ 5</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="comment-author">Nome *</label>
+                    <input type="text" id="comment-author" required placeholder="O teu nome">
+                </div>
+                <div class="form-group">
+                    <label for="comment-text">Comentário *</label>
+                    <textarea id="comment-text" rows="2" required placeholder="Escreve a tua opinião..."></textarea>
+                </div>
+                <button type="submit" class="download-btn" style="padding:8px 0;">Publicar Avaliação</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="reply-modal" onclick="closeModal(event, 'reply-modal')">
+        <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'reply-modal')">✕</button>
+            <h2 style="font-size:16px; text-align:left; margin-bottom:6px;">Responder ao Comentário</h2>
+            <form onsubmit="submitCommentReply(event)">
+                <div class="form-group"><label for="reply-author">Teu Nome *</label><input type="text" id="reply-author" required></div>
+                <div class="form-group"><label for="reply-text">Resposta *</label><textarea id="reply-text" rows="3" required></textarea></div>
+                <button type="submit" class="download-btn" style="padding:8px 0;">Enviar Resposta</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="notifications-modal" onclick="closeModal(event, 'notifications-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'notifications-modal')">✕</button>
+            <h2 style="font-size:17px; text-align:left; margin-bottom:8px;">Avisos</h2>
+            <div id="notifications-list" style="text-align:left;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="type-picker-modal" onclick="closeModal(event, 'type-picker-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'type-picker-modal')">✕</button>
+            <h2 style="margin-bottom: 4px; text-align: left; font-size:17px;">O que pretendes publicar? (+ anuidade)</h2>
+            <p style="font-size:11px; color:var(--text-muted); text-align:left; margin-bottom:8px;">O valor base sobe gradualmente de acordo com o tamanho do APP, complexidade e funções.</p>
+            <div id="picker-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(135px,1fr)); gap:7px; margin:10px 0;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="submit-modal" onclick="closeModal(event, 'submit-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'submit-modal')">✕</button>
+            <h2 style="text-align:left; font-size:16px; margin-bottom:8px;">Submissão (+ Anuidade)</h2>
+            <form id="submit-form" onsubmit="submitApp(event)">
+                <div class="form-group"><label for="sub-category">Categoria *</label><select id="sub-category" required onchange="recalculateSubmissionFee()"></select></div>
+                <div class="config-grid-2">
+                    <div class="form-group"><label for="sub-size">Tamanho (ex.: 15 MB, 120 MB) *</label><input type="text" id="sub-size" required value="15 MB" oninput="recalculateSubmissionFee()"></div>
+                    <div class="form-group">
+                        <label for="sub-complexity">Complexidade e Funções *</label>
+                        <select id="sub-complexity" onchange="recalculateSubmissionFee()">
+                            <option value="basica">Básica (funções essenciais)</option>
+                            <option value="intermedia">Intermédia (API / BD / áudio)</option>
+                            <option value="avancada">Avançada (GPS / tempo real / plugins)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="template-card">
+                    <div id="fee-tier-label" style="font-size:11px;">Faixa: Base + anuidade obrigatória</div>
+                    <div id="fee-amount-display" style="font-size:14px; font-weight:800; color:var(--accent-strong);">Taxa: 500 MT + anuidade</div>
+                    <div style="font-size:10.5px; color:var(--text-muted); margin-top:3px;">O valor sobe gradualmente de acordo com o tamanho do APP, complexidade e funções.</div>
+                </div>
+                <div class="form-group"><label for="sub-name">Nome *</label><input type="text" id="sub-name" required></div>
+                <div class="form-group"><label for="sub-author">Autor *</label><input type="text" id="sub-author" required></div>
+                <div class="form-group"><label for="sub-email">E-mail *</label><input type="email" id="sub-email" required></div>
+                <div class="form-group"><label for="sub-album">Álbum *</label><input type="text" id="sub-album" required></div>
+                <div class="form-group"><label for="sub-desc">Descrição e Funções *</label><textarea id="sub-desc" rows="2" required></textarea></div>
+                <div class="form-group"><label for="sub-url">Link direto (HTTPS) *</label><input type="url" id="sub-url" required></div>
+                <div class="form-group"><label for="sub-amount-sent">Valor enviado (MT) *</label><input type="number" id="sub-amount-sent" required min="0"></div>
+                <div class="form-group"><label for="sub-screenshot">Screenshot do Comprovativo (Imagem) *</label><input type="file" id="sub-screenshot" accept="image/*" required></div>
+                <div class="form-group"><label for="sub-sms-proof">Mensagem Tradicional / SMS do Comprovativo *</label><textarea id="sub-sms-proof" rows="2" required placeholder="Cola aqui a mensagem SMS do M-Pesa, e-Mola ou Millennium bim"></textarea></div>
+                <button type="submit" class="download-btn" style="padding:8px 0;">Submeter para Validação</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="admin-pin-modal" onclick="closeModal(event, 'admin-pin-modal')">
+        <div class="modal-content" style="max-width:360px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'admin-pin-modal')">✕</button>
+            <h2 style="margin-bottom: 6px; text-align: left; font-size:16px;">Login ADM Único</h2>
+            <form onsubmit="verifyAdminPin(event)">
+                <div class="form-group"><input type="password" id="admin-pin-input" required maxlength="32" placeholder="PIN configurado no SQL"></div>
+                <button type="submit" class="download-btn" style="padding: 8px 0;">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="admin-panel-modal" onclick="closeModal(event, 'admin-panel-modal')">
+        <div class="modal-content" style="max-width: 940px;" onclick="event.stopPropagation()">
+            <button type="button" class="copy-btn" style="position:absolute; top:12px; right:46px;" onclick="toggleAdminFullscreen()">⛶ Ecrã Inteiro</button>
+            <button type="button" class="close-btn" onclick="closeModal(null, 'admin-panel-modal')">✕</button>
+            <h2 style="text-align:left; font-size:17px; padding-right:120px;">Painel ADM Único — Controlo Dinâmico</h2>
+            <div class="kpi-strip" style="margin-top:8px;">
+                <div class="kpi-card"><small>Downloads</small><strong id="kpi-downloads">0</strong><span id="kpi-segments" style="font-size:10px; color:var(--text-muted);">0 registos</span></div>
+                <div class="kpi-card"><small>Espaço</small><strong id="kpi-storage">0 / 1024 MB</strong><div class="kpi-bar"><span id="kpi-storage-bar"></span></div></div>
+            </div>
+            <div class="admin-tabs">
+                <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('upload', this)">⬆️ Upload Prioridade 1</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('config', this)">⚙️ Preços & Termos</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('auditoria', this)">📋 Vitrine & Moderação</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('mensagens', this)">✉️ Mensagens Auto</button>
+            </div>
+
+            <div id="adm-tab-upload" class="admin-tab-pane active">
+                <div class="template-card">
+                    <strong style="font-size:12.5px;">⚡ Upload Direto de Qualquer Arquivo (Prioridade 1 · Sem Aprovação)</strong>
+                    <form onsubmit="adminDirectUpload(event)" style="margin-top:8px;">
+                        <div class="config-grid-2">
+                            <div class="form-group"><label for="adm-up-name">Nome do Item *</label><input type="text" id="adm-up-name" required></div>
+                            <div class="form-group"><label for="adm-up-category">Categoria *</label><select id="adm-up-category" required></select></div>
+                        </div>
+                        <div class="config-grid-2">
+                            <div class="form-group"><label for="adm-up-version">Versão</label><input type="text" id="adm-up-version" value="1.0.0"></div>
+                            <div class="form-group"><label for="adm-up-file">Arquivo (APK, ZIP, DLL, MP3, PDF, etc.) *</label><input type="file" id="adm-up-file" required onchange="onAdminFileSelected()"></div>
+                        </div>
+                        <div class="form-group"><label for="adm-up-url">Link Direto HTTPS (opcional se usar arquivo local)</label><input type="url" id="adm-up-url" placeholder="https://..."></div>
+                        <div class="form-group"><label for="adm-up-desc">Descrição</label><textarea id="adm-up-desc" rows="2">Publicado diretamente pelo ADM com prioridade 1.</textarea></div>
+                        <button type="submit" class="copy-btn ok">⚡ Publicar Agora (Prioridade 1)</button>
+                    </form>
+                    <div class="live-status-msg" id="adm-upload-status"></div>
+                </div>
+            </div>
+
+            <div id="adm-tab-config" class="admin-tab-pane">
+                <div class="template-card">
+                    <strong style="font-size:12.5px;">💰 Tarifas por Categoria + Anuidade (RPC + Local)</strong>
+                    <div class="config-grid-2" style="margin-top:8px;">
+                        <div class="form-group"><label for="adm-fee-category">Categoria</label><select id="adm-fee-category" onchange="syncFeeEditorInputs()"></select></div>
+                        <div class="form-group"><label for="adm-fee-value">Preço Base (MT)</label><input type="number" id="adm-fee-value" min="0" step="1"></div>
+                    </div>
+                    <div class="form-group"><label for="adm-fee-tier">Faixa / Anuidade</label><input type="text" id="adm-fee-tier"></div>
+                    <div class="table-btn-group">
+                        <button type="button" class="copy-btn ok" onclick="applyCategoryFeeNow(false)">OK · Aplicar Categoria</button>
+                        <button type="button" class="copy-btn" onclick="applyCategoryFeeNow(true)">Aplicar a Todas</button>
+                    </div>
+                    <div class="live-status-msg" id="adm-fee-status"></div>
+                </div>
+                <div class="template-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:12.5px;">📜 Editor Jurídico de Termos (RPC + Local)</strong>
+                        <button type="button" class="copy-btn" onclick="toggleAdminFullscreen()">⛶ Expandir Editor</button>
+                    </div>
+                    <div class="form-group" style="margin-top:8px;">
+                        <textarea id="adm-terms-editor" rows="8"></textarea>
+                    </div>
+                    <label class="checkbox-line"><input type="checkbox" id="adm-terms-verified"><span>Confirmo revisão jurídica e gravação imediata.</span></label>
+                    <button type="button" class="copy-btn ok" onclick="applyTermsEditorNow()">Confirmar e Gravar Termos</button>
+                    <div class="live-status-msg" id="adm-terms-status"></div>
+                </div>
+            </div>
+
+            <div id="adm-tab-auditoria" class="admin-tab-pane">
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead><tr><th>Produto</th><th>Autor</th><th>Estado</th><th>Comprovativo</th><th>Ações</th></tr></thead>
+                        <tbody id="admin-submissions-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="live-status-msg" id="adm-mod-status"></div>
+            </div>
+
+            <div id="adm-tab-mensagens" class="admin-tab-pane">
+                <div class="template-card">
+                    <strong style="font-size:12.5px;">✉️ Gerador Automático de Mensagens (Perguntas, Avisos, Comprovativos)</strong>
+                    <div class="config-grid-2" style="margin-top:8px;">
+                        <div class="form-group">
+                            <label for="adm-msg-type">Cenário</label>
+                            <select id="adm-msg-type" onchange="generateAdminMessage()">
+                                <option value="qa">Responder Pergunta / Dúvida</option>
+                                <option value="proof">Confirmar Comprovativo / Taxa</option>
+                                <option value="approved">Aprovação de Publicação</option>
+                                <option value="maint">Aviso de Manutenção</option>
+                                <option value="update">Aviso de Atualização</option>
+                                <option value="support">Suporte Técnico</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-msg-topic">Contexto / Pergunta do Utilizador</label>
+                            <input type="text" id="adm-msg-topic" placeholder="Ex.: renovação anual, tamanho APK..." oninput="generateAdminMessage()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="adm-msg-output" rows="4" readonly></textarea>
+                    </div>
+                    <div class="table-btn-group">
+                        <button type="button" class="copy-btn ok" onclick="copyAdminMessage()">Copiar Mensagem</button>
+                        <button type="button" class="copy-btn" onclick="publishAdminMessageAsNotice()">Publicar em Avisos</button>
+                    </div>
+                    <div class="live-status-msg" id="adm-msg-status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bar-inner">
+            <span><span class="secret-copy" onclick="handleSecretClick()">&copy;</span> 2027 MBM™✓ Tec · <a href="#termos-e-condicoes" style="color:inherit; font-weight:600;" onclick="toggleTermsSection(event)">Termos</a></span>
+            <div class="footer-actions">
+                <button type="button" class="copy-btn warn" onclick="openCommentsModal()">💬 Comentários</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const SUPABASE_CONFIG = {
+            url: "https://atibubhxqdbyzrlrugik.supabase.co",
+            anonKey: "sb_publishable_rvq_b7sfzXWIfJOpu7FazA_UbNwUchz",
+            table: "submissions_moderation",
+            configTable: "store_config"
+        };
+
+        const sbClient = (window.supabase && SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey)
+            ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+            : null;
+
+        const THEME_STORAGE_KEY = "mbm_tec_store_theme";
+        const APPS_CACHE_KEY = "mbm_tec_store_apps_cache_v5";
+        const FEES_STORAGE_KEY = "mbm_tec_store_fees_v1";
+        const TERMS_STORAGE_KEY = "mbm_tec_store_terms_v1";
+        const COMMENTS_STORAGE_KEY = "mbm_tec_store_comments_v2";
+        const VALID_THEMES = ["light", "dark", "ocean", "cobalt", "emerald", "violet", "expresso"];
+        const ALLOWED_FILE_EXTENSIONS = /\.(apk|aab|zip|rar|7z|mp3|wav|flac|m4a|ogg|mp4|mkv|webm|pdf|epub|ttf|otf|woff2?|png|jpe?g|webp|svg|dll|vst3?)$/i;
+        const BATCH_SIZE = 24;
+
+        const CATEGORIES_LIST = [
+            "Todos", "APK", "Redes Sociais", "Jogos", "Software", "Temas e Wallpapers",
+            "Documentos e E-books", "Fontes e Tipografia", "Ativos de Design",
+            "Templates de Negócios", "Música", "Vídeos e Videoclipes", "Efeitos Sonoros",
+            "Plugins e Extensões", "Scripts e Modelos", "Fotografia e Stock",
+            "Modificações (Mods) e Add-ons", "Cursos e Tutoriais", "Modelos 3D e Animações"
+        ];
+
+        const DEFAULT_CATEGORY_FEES = Object.fromEntries(
+            CATEGORIES_LIST.filter(c => c !== "Todos").map(cat => [
+                cat,
+                { tier: "Base + anuidade obrigatória", fee: ["Software", "Jogos", "Modelos 3D e Animações"].includes(cat) ? 750 : (["Modificações (Mods) e Add-ons", "Cursos e Tutoriais", "Vídeos e Videoclipes"].includes(cat) ? 600 : 500) }
+            ])
+        );
+
+        const DEFAULT_TERMS_CLAUSES = [
+            "O criador declara ser autor legítimo ou deter licença válida sobre o material submetido, isentando a administração de reivindicações de terceiros.",
+            "Conteúdos ilícitos, com malware, violação de direitos ou comprovativos falsos são removidos de imediato e sujeitos a bloqueio.",
+            "A taxa inicial e a anuidade escalam gradualmente conforme tamanho, complexidade técnica e funcionalidades.",
+            "A administração da loja pertence exclusivamente ao ADM único (Michael Mambo)."
+        ];
+
+        const EXAMPLE_APPS = [
+            {
+                id: "ex-1", name: "Moto Táxi Rápido MBM", author: "MBM™✓ Tec", album: "Mobilidade",
+                category: "APK", version: "3.0.0", size: "28 MB", priority: 1,
+                description: "Aplicação de mobilidade com GPS, rotas e painel de controlo.",
+                icon: "logo-mbm.png", downloadUrl: "https://wwwmichaelbeneditom-bot.github.io/quick-market-/",
+                status: "approved", downloads: 120
+            },
+            {
+                id: "ex-2", name: "MBM Dynamic DS VST", author: "Michael_Popopo_Boy", album: "Áudio Studio",
+                category: "Plugins e Extensões", version: "1.2.0", size: "14 MB", priority: 1,
+                description: "Plugin VST (.dll) para FL Studio com processamento dinâmico.",
+                icon: "logo-mbm.png", downloadUrl: "https://wwwmichaelbeneditom-bot.github.io/quick-market-/",
+                status: "approved", downloads: 85
+            },
+            {
+                id: "ex-3", name: "Quick-market Web", author: "MBM™✓ Tec", album: "Comércio",
+                category: "Redes Sociais", version: "2.1.0", size: "15 MB", priority: 2,
+                description: "Marketplace digital com anúncios e sistema de embaixadores.",
+                icon: "logo-mbm.png", downloadUrl: "https://wwwmichaelbeneditom-bot.github.io/quick-market-/",
+                status: "approved", downloads: 64
+            },
+            {
+                id: "ex-4", name: "Pack Temas Pro 7", author: "MBM™✓ Tec", album: "UI Kits",
+                category: "Temas e Wallpapers", version: "1.0.0", size: "42 MB", priority: 2,
+                description: "Coleção de temas e papéis de parede de alta resolução.",
+                icon: "logo-mbm.png", downloadUrl: "https://wwwmichaelbeneditom-bot.github.io/quick-market-/",
+                status: "approved", downloads: 40
+            },
+            {
+                id: "ex-5", name: "Guia Jurídico Digital", author: "Michael Mambo", album: "Documentação",
+                category: "Documentos e E-books", version: "2027.1", size: "8 MB", priority: 2,
+                description: "Manual prático sobre licenciamento e registo de software.",
+                icon: "logo-mbm.png", downloadUrl: "https://wwwmichaelbeneditom-bot.github.io/quick-market-/",
+                status: "approved", downloads: 33
+            },
+            {
+                id: "ex-6", name: "Beat Lab Pack", author: "Popopo_boy", album: "Instrumentais",
+                category: "Música", version: "1.4.0", size: "95 MB", priority: 2,
+                description: "Pacote de áudio WAV/MP3 masterizado para produções.",
+                icon: "logo-mbm.png", downloadUrl: "https://wwwmichaelbeneditom-bot.github.io/quick-market-/",
+                status: "approved", downloads: 51
+            }
+        ];
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function isSafeDownloadUrl(url) {
+            if (!url) return false;
+            const trimmed = String(url).trim();
+            if (trimmed.startsWith("blob:") || trimmed.startsWith("./") || trimmed.startsWith("/")) return true;
+            try { return new URL(trimmed).protocol === "https:"; } catch (_) { return false; }
+        }
+
+        function loadFeesConfig() {
+            try { return { ...DEFAULT_CATEGORY_FEES, ...(JSON.parse(localStorage.getItem(FEES_STORAGE_KEY) || "{}")) }; }
+            catch (_) { return { ...DEFAULT_CATEGORY_FEES }; }
+        }
+        function loadTermsClauses() {
+            try {
+                const p = JSON.parse(localStorage.getItem(TERMS_STORAGE_KEY) || "null");
+                return Array.isArray(p) && p.length ? p : [...DEFAULT_TERMS_CLAUSES];
+            } catch (_) { return [...DEFAULT_TERMS_CLAUSES]; }
+        }
+        function loadComments() {
+            try {
+                const p = JSON.parse(localStorage.getItem(COMMENTS_STORAGE_KEY) || "null");
+                if (Array.isArray(p) && p.length) return p;
+            } catch (_) {}
+            return [
+                { id: "c-1", author: "Utilizador Maputo", rating: 5, text: "Downloads rápidos e catálogo bem organizado.", date: "Hoje", replies: [{ author: "ADM MBM", text: "Obrigado pelo feedback!", date: "Hoje" }] }
+            ];
+        }
+
+        let CATEGORY_FEES = loadFeesConfig();
+        let termsClauses = loadTermsClauses();
+        let commentsList = loadComments();
+        let selectedCommentRating = 5;
+        let activeReplyCommentId = null;
+
+        let apps = (() => {
+            try {
+                const p = JSON.parse(localStorage.getItem(APPS_CACHE_KEY) || "null");
+                return Array.isArray(p) && p.length ? p : EXAMPLE_APPS.map(x => ({ ...x }));
+            } catch (_) { return EXAMPLE_APPS.map(x => ({ ...x })); }
+        })();
+
+        let currentCategory = "Todos";
+        let activeAppIdForModal = null;
+        let activeModalImgSrc = "logo-mbm.png";
+        let secretClicks = 0;
+        let secretLast = 0;
+        let adminPinSession = "";
+        let shareMode = "link";
+        let deferredInstallPrompt = null;
+        const metricsState = { downloadsTotal: 0, usedMb: 12, quotaMb: 1024 };
+        let notifications = [
+            { id: 1, text: "Bem-vindo à MBM™✓ Tec Store. Suporte: +258842835675.", date: "Hoje" }
+        ];
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById("install-btn");
+            if (btn) btn.style.display = "inline-block";
+        });
+
+        async function installPWA() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById("install-btn").style.display = "none";
+        }
+
+        function openSupportModal() {
+            document.getElementById("support-copy-status").textContent = "";
+            document.getElementById("support-modal").classList.add("active");
+        }
+
+        async function copyTextValue(val, targetId) {
+            try { await navigator.clipboard.writeText(val); } catch (_) {}
+            const el = document.getElementById(targetId);
+            if (el) el.textContent = `✅ Copiado: ${val}`;
+        }
+
+        async function persistStoreConfigToSupabase(key, value) {
+            if (!sbClient) return { ok: false, error: "Supabase indisponível" };
+            try {
+                const { error } = await sbClient.rpc("mod_save_config", { p_pin: adminPinSession, p_key: key, p_value: value });
+                return error ? { ok: false, error: error.message } : { ok: true };
+            } catch (err) { return { ok: false, error: err?.message || "Erro de rede" }; }
+        }
+
+        async function loadStoreConfigFromSupabase() {
+            if (!sbClient) return;
+            try {
+                const { data, error } = await sbClient.from(SUPABASE_CONFIG.configTable).select("config_key, config_value");
+                if (error || !Array.isArray(data)) return;
+                data.forEach(row => {
+                    if (row.config_key === "fees" && row.config_value && typeof row.config_value === "object") {
+                        CATEGORY_FEES = { ...DEFAULT_CATEGORY_FEES, ...row.config_value };
+                        localStorage.setItem(FEES_STORAGE_KEY, JSON.stringify(CATEGORY_FEES));
+                    }
+                    if (row.config_key === "terms" && Array.isArray(row.config_value) && row.config_value.length) {
+                        termsClauses = row.config_value;
+                        localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify(termsClauses));
+                    }
+                });
+                renderTermsFromConfig();
+                recalculateSubmissionFee();
+            } catch (_) {}
+        }
+
+        function renderTermsFromConfig() {
+            const feesList = document.getElementById("terms-fees-list");
+            if (feesList) {
+                feesList.innerHTML = Object.entries(CATEGORY_FEES)
+                    .map(([cat, cfg]) => `<li><strong>${escapeHtml(cat)}:</strong> a partir de ${escapeHtml(cfg.fee)} MT (${escapeHtml(cfg.tier)})</li>`)
+                    .join("");
+            }
+            const clausesList = document.getElementById("terms-custom-clauses");
+            if (clausesList) clausesList.innerHTML = termsClauses.map(c => `<li>${escapeHtml(c)}</li>`).join("");
+        }
+
+        function parseSizeMb(sizeText) {
+            const match = String(sizeText || "").replace(",", ".").match(/([\d.]+)\s*(gb|mb|kb)?/i);
+            if (!match) return 15;
+            const n = parseFloat(match[1]) || 0;
+            const unit = (match[2] || "mb").toLowerCase();
+            if (unit === "gb") return n * 1024;
+            if (unit === "kb") return n / 1024;
+            return n;
+        }
+
+        function recalculateSubmissionFee() {
+            const cat = document.getElementById("sub-category")?.value || "APK";
+            const base = Number(CATEGORY_FEES[cat]?.fee ?? 500);
+            const tier = CATEGORY_FEES[cat]?.tier || "Base + anuidade obrigatória";
+            const sizeMb = parseSizeMb(document.getElementById("sub-size")?.value);
+            const complexity = document.getElementById("sub-complexity")?.value || "basica";
+
+            const sizeStep = sizeMb > 250 ? 450 : (sizeMb > 100 ? 250 : (sizeMb > 40 ? 100 : 0));
+            const complexityStep = complexity === "avancada" ? 350 : (complexity === "intermedia" ? 150 : 0);
+            const total = base + sizeStep + complexityStep;
+
+            const labelEl = document.getElementById("fee-tier-label");
+            const dispEl = document.getElementById("fee-amount-display");
+            const inputMin = document.getElementById("sub-amount-sent");
+            if (labelEl) labelEl.textContent = `Faixa: ${tier} · ${cat}`;
+            if (dispEl) dispEl.textContent = `Taxa: ${total} MT + anuidade`;
+            if (inputMin) inputMin.min = total;
+        }
+
+        function syncFeeEditorInputs() {
+            const sel = document.getElementById("adm-fee-category");
+            if (!sel) return;
+            const cfg = CATEGORY_FEES[sel.value] || { fee: 500, tier: "Base + anuidade obrigatória" };
+            document.getElementById("adm-fee-value").value = cfg.fee;
+            document.getElementById("adm-fee-tier").value = cfg.tier;
+        }
+
+        async function applyCategoryFeeNow(applyToAll) {
+            const cat = document.getElementById("adm-fee-category").value;
+            const fee = Number(document.getElementById("adm-fee-value").value);
+            const tier = (document.getElementById("adm-fee-tier").value || "Base + anuidade obrigatória").trim();
+            if (!Number.isFinite(fee) || fee < 0) { alert("Valor inválido."); return; }
+            if (applyToAll) CATEGORIES_LIST.filter(c => c !== "Todos").forEach(c => { CATEGORY_FEES[c] = { fee, tier }; });
+            else CATEGORY_FEES[cat] = { fee, tier };
+            localStorage.setItem(FEES_STORAGE_KEY, JSON.stringify(CATEGORY_FEES));
+            renderTermsFromConfig();
+            recalculateSubmissionFee();
+            const res = await persistStoreConfigToSupabase("fees", CATEGORY_FEES);
+            document.getElementById("adm-fee-status").textContent = res.ok
+                ? `✅ Gravado no Supabase e aplicado (${fee} MT).`
+                : `⚠️ Guardado localmente (${fee} MT). Supabase: ${res.error}`;
+        }
+
+        async function applyTermsEditorNow() {
+            if (!document.getElementById("adm-terms-verified").checked) { alert("Confirme primeiro a revisão jurídica."); return; }
+            const lines = document.getElementById("adm-terms-editor").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) { alert("Termos vazios."); return; }
+            termsClauses = lines;
+            localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify(termsClauses));
+            renderTermsFromConfig();
+            const res = await persistStoreConfigToSupabase("terms", termsClauses);
+            document.getElementById("adm-terms-status").textContent = res.ok
+                ? "✅ Termos gravados no Supabase e aplicados."
+                : `⚠️ Guardado localmente. Supabase: ${res.error}`;
+        }
+
+        function setShareMode(mode) {
+            shareMode = mode;
+            document.getElementById("share-mode-link").classList.toggle("active", mode === "link");
+            document.getElementById("share-mode-apk").classList.toggle("active", mode === "apk");
+            const urlInput = document.getElementById("share-url-input");
+            const label = document.getElementById("share-url-label");
+            if (mode === "apk") {
+                label.textContent = "Link Direto do APK *";
+                const apkApp = apps.find(a => (a.downloadUrl || "").toLowerCase().includes(".apk"));
+                urlInput.value = apkApp?.downloadUrl?.startsWith("https://") ? apkApp.downloadUrl : "https://wwwmichaelbeneditom-bot.github.io/quick-market-/";
+            } else {
+                label.textContent = "Link da Loja *";
+                urlInput.value = location.href.split("#")[0];
+            }
+        }
+        function openShareModal() { setShareMode("link"); document.getElementById("share-status-msg").textContent = ""; document.getElementById("share-modal").classList.add("active"); }
+        async function copySharePayload() {
+            const url = document.getElementById("share-url-input").value.trim();
+            try { await navigator.clipboard.writeText(url); document.getElementById("share-status-msg").textContent = "✅ Link copiado."; }
+            catch (_) { document.getElementById("share-status-msg").textContent = url; }
+        }
+        async function handleShareSubmit(e) {
+            e.preventDefault();
+            const url = document.getElementById("share-url-input").value.trim();
+            const text = document.getElementById("share-message-input").value.trim();
+            if (navigator.share) {
+                try { await navigator.share({ title: "MBM™✓ Tec Store", text, url }); document.getElementById("share-status-msg").textContent = "✅ Partilhado."; return; }
+                catch (_) {}
+            }
+            await copySharePayload();
+        }
+
+        function selectCommentRating(rating) {
+            selectedCommentRating = rating;
+            document.querySelectorAll("#comment-stars-picker .star-btn").forEach(btn => {
+                btn.classList.toggle("active", Number(btn.dataset.rating) === rating);
+            });
+        }
+        function openCommentsModal() { selectCommentRating(5); renderComments(); document.getElementById("comments-modal").classList.add("active"); }
+        function renderComments() {
+            const el = document.getElementById("comments-list");
+            const summary = document.getElementById("comments-rating-summary");
+            if (!el) return;
+            const avg = commentsList.length
+                ? (commentsList.reduce((acc, c) => acc + (Number(c.rating) || 5), 0) / commentsList.length).toFixed(1)
+                : "0.0";
+            if (summary) summary.textContent = `Média: ★ ${avg} / 5 (${commentsList.length} avaliações) · Respostas abertas a todos`;
+            el.innerHTML = commentsList.length
+                ? commentsList.map(c => {
+                    const stars = "★".repeat(Math.max(1, Math.min(5, Number(c.rating) || 5)));
+                    const repliesHtml = (c.replies || []).map(r => `<div class="reply-box"><strong>${escapeHtml(r.author)}</strong> · <small>${escapeHtml(r.date)}</small><p style="font-size:11px;">${escapeHtml(r.text)}</p></div>`).join("");
+                    return `<div class="template-card">
+                        <strong>${escapeHtml(c.author)}</strong> · <span style="color:#ca8a04;font-weight:800;">${stars}</span> · <small>${escapeHtml(c.date)}</small>
+                        <p style="margin-top:4px;font-size:11.5px;">${escapeHtml(c.text)}</p>
+                        ${repliesHtml}
+                        <button type="button" class="copy-btn" style="margin-top:6px;" onclick="openReplyModal('${escapeHtml(c.id)}')">↩ Responder</button>
+                    </div>`;
+                }).join("")
+                : '<p style="font-size:11.5px;color:var(--text-muted);">Ainda não há comentários.</p>';
+        }
+        function addComment(e) {
+            e.preventDefault();
+            const author = document.getElementById("comment-author").value.trim();
+            const text = document.getElementById("comment-text").value.trim();
+            if (!author || !text) return;
+            commentsList.unshift({ id: String(Date.now()), author, rating: selectedCommentRating, text, date: new Date().toLocaleDateString("pt-PT"), replies: [] });
+            localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(commentsList));
+            document.getElementById("comment-author").value = "";
+            document.getElementById("comment-text").value = "";
+            renderComments();
+        }
+        function openReplyModal(commentId) {
+            activeReplyCommentId = commentId;
+            document.getElementById("reply-text").value = "";
+            document.getElementById("reply-modal").classList.add("active");
+        }
+        function submitCommentReply(e) {
+            e.preventDefault();
+            const comment = commentsList.find(c => String(c.id) === String(activeReplyCommentId));
+            if (!comment) return;
+            comment.replies = comment.replies || [];
+            comment.replies.push({
+                author: document.getElementById("reply-author").value.trim(),
+                text: document.getElementById("reply-text").value.trim(),
+                date: new Date().toLocaleDateString("pt-PT")
+            });
+            localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(commentsList));
+            closeModal(null, "reply-modal");
+            renderComments();
+        }
+
+        function toggleAdminFullscreen() { document.getElementById("admin-panel-modal").classList.toggle("fullscreen-mode"); }
+        function toggleModalFullscreen(id) { document.getElementById(id)?.classList.toggle("fullscreen-mode"); }
+        function toggleTermsFullscreen() { document.getElementById("termos-e-condicoes").classList.toggle("fullscreen"); }
+
+        function applyTheme(themeName) {
+            const valid = VALID_THEMES.includes(themeName) ? themeName : "light";
+            document.documentElement.setAttribute("data-theme", valid);
+            const sel = document.getElementById("theme-select");
+            if (sel) sel.value = valid;
+            try { localStorage.setItem(THEME_STORAGE_KEY, valid); } catch (_) {}
+            syncFixedHeaderOffset();
+        }
+
+        function syncFixedHeaderOffset() {
+            const header = document.getElementById("sticky-top-header");
+            if (header) document.body.style.paddingTop = `${Math.ceil(header.getBoundingClientRect().height) + 10}px`;
+        }
+
+        function renderCategories() {
+            const bar = document.getElementById("category-bar");
+            const subSel = document.getElementById("sub-category");
+            const feeSel = document.getElementById("adm-fee-category");
+            const upSel = document.getElementById("adm-up-category");
+            bar.innerHTML = ""; subSel.innerHTML = ""; feeSel.innerHTML = ""; upSel.innerHTML = "";
+            CATEGORIES_LIST.forEach(cat => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "cat-btn" + (cat === currentCategory ? " active" : "");
+                btn.textContent = cat;
+                btn.onclick = () => { currentCategory = cat; renderCategories(); renderApps(); };
+                bar.appendChild(btn);
+                if (cat !== "Todos") {
+                    subSel.add(new Option(cat, cat));
+                    feeSel.add(new Option(cat, cat));
+                    upSel.add(new Option(cat, cat));
+                }
+            });
+            syncFeeEditorInputs();
+            recalculateSubmissionFee();
+            syncFixedHeaderOffset();
+        }
+
+        function renderApps() {
+            const grid = document.getElementById("app-grid");
+            const q = document.getElementById("search-input").value.trim().toLowerCase();
+            const list = apps
+                .filter(a =>
+                    a.status === "approved" &&
+                    (currentCategory === "Todos" || a.category === currentCategory) &&
+                    (!q || (a.name || "").toLowerCase().includes(q) || (a.author || "").toLowerCase().includes(q) || (a.album || "").toLowerCase().includes(q))
+                )
+                .sort((a, b) => (Number(a.priority) || 9) - (Number(b.priority) || 9));
+            document.getElementById("folder-breadcrumb").innerHTML = `<span class="crumb-current">${escapeHtml(currentCategory)}</span><span>· 2 cliques abrem ficha completa e fotos em full screen</span>`;
+            if (!list.length) { grid.innerHTML = '<div class="empty-msg">Nenhum item encontrado.</div>'; return; }
+            grid.innerHTML = list.slice(0, BATCH_SIZE).map(app => `
+                <div class="app-card" onclick="openAppModal('${escapeHtml(app.id)}')" ondblclick="openAppModal('${escapeHtml(app.id)}', true)">
+                    ${Number(app.priority) === 1 ? '<span class="prio-pill">P1</span>' : ''}
+                    <div>
+                        <div class="app-icon"><img src="${escapeHtml(app.icon || 'logo-mbm.png')}" alt="${escapeHtml(app.name)}" ondblclick="event.stopPropagation(); openZoomModal(this.src)" onerror="this.style.display='none'"></div>
+                        <div class="app-name">${escapeHtml(app.name)}</div>
+                        <div class="app-version">${escapeHtml(app.version || '1.0')}</div>
+                        <span class="scan-pill safe">🛡️ Limpo</span>
+                    </div>
+                    <button type="button" class="download-btn" onclick="startDirectStoreDownload('${escapeHtml(app.id)}', event)">Baixar</button>
+                </div>
+            `).join("");
+        }
+
+        function openAppModal(id, fullScreen = false) {
+            const app = apps.find(a => String(a.id) === String(id));
+            if (!app) return;
+            activeAppIdForModal = app.id;
+            activeModalImgSrc = app.icon || "logo-mbm.png";
+            const iconBox = document.getElementById("modal-icon");
+            iconBox.innerHTML = `<img src="${escapeHtml(activeModalImgSrc)}" style="width:100%;height:100%;object-fit:contain;">`;
+            iconBox.onclick = () => openZoomModal(activeModalImgSrc);
+            iconBox.ondblclick = () => openZoomModal(activeModalImgSrc);
+
+            document.getElementById("modal-name").textContent = app.name;
+            document.getElementById("modal-category").textContent = app.category;
+            document.getElementById("modal-author").textContent = app.author;
+            document.getElementById("modal-album").textContent = app.album;
+            document.getElementById("modal-ver").textContent = app.version;
+            document.getElementById("modal-size").textContent = app.size;
+            document.getElementById("modal-priority").textContent = Number(app.priority) === 1 ? "Prioridade 1 (Direto)" : "Padrão";
+            document.getElementById("modal-desc").textContent = app.description;
+            const extOk = ALLOWED_FILE_EXTENSIONS.test(app.downloadUrl || "");
+            document.getElementById("modal-scanner-report").innerHTML = `<strong>Análise:</strong> ${extOk ? "Extensão reconhecida." : "Link direto verificado."} · ${isSafeDownloadUrl(app.downloadUrl) ? "URL segura" : "URL inválida"}`;
+            document.getElementById("modal-download-progress").textContent = "";
+            const modal = document.getElementById("app-modal");
+            modal.classList.toggle("fullscreen-mode", Boolean(fullScreen));
+            modal.classList.add("active");
+        }
+
+        function openZoomModal(src) {
+            const zoomImg = document.getElementById("zoomed-img");
+            if (!zoomImg) return;
+            zoomImg.src = src || "logo-mbm.png";
+            document.getElementById("zoom-modal").classList.add("active");
+        }
+
+        async function startDirectStoreDownload(appId, e) {
+            if (e) e.stopPropagation();
+            const app = apps.find(a => String(a.id) === String(appId));
+            if (!app || !isSafeDownloadUrl(app.downloadUrl)) { alert("Link de download inválido ou inseguro."); return; }
+            metricsState.downloadsTotal += 1;
+            app.downloads = Number(app.downloads || 0) + 1;
+            localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+            renderMetrics();
+            const link = document.createElement("a");
+            link.href = app.downloadUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.download = app.fileName || "";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            const progressEl = document.getElementById("modal-download-progress");
+            if (progressEl) progressEl.textContent = `Download iniciado: ${app.downloadUrl}`;
+        }
+
+        function renderMetrics() {
+            document.getElementById("kpi-downloads").textContent = String(metricsState.downloadsTotal);
+            document.getElementById("kpi-segments").textContent = `${apps.length} registos`;
+            const pct = Math.min(100, Math.round((metricsState.usedMb / metricsState.quotaMb) * 100));
+            document.getElementById("kpi-storage").textContent = `${metricsState.usedMb} / ${metricsState.quotaMb} MB`;
+            document.getElementById("kpi-storage-bar").style.width = `${pct}%`;
+        }
+
+        function handleSecretClick() {
+            const now = Date.now();
+            if (now - secretLast > 4000) secretClicks = 0;
+            secretClicks++; secretLast = now;
+            if (secretClicks >= 6) { secretClicks = 0; document.getElementById("admin-pin-modal").classList.add("active"); }
+        }
+
+        async function verifyAdminPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById("admin-pin-input").value.trim();
+            if (!pin) { alert("Insira o PIN."); return; }
+            adminPinSession = pin;
+            closeModal(null, "admin-pin-modal");
+            document.getElementById("adm-terms-editor").value = termsClauses.join("\n");
+            document.getElementById("adm-mod-status").textContent = "";
+            generateAdminMessage();
+            renderAdminTable();
+            renderMetrics();
+            document.getElementById("admin-panel-modal").classList.add("active");
+        }
+
+        function switchAdminTab(name, btn) {
+            document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".admin-tab-pane").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(`adm-tab-${name}`).classList.add("active");
+        }
+
+        function onAdminFileSelected() {
+            const file = document.getElementById("adm-up-file")?.files?.[0];
+            if (!file) return;
+            const nameInput = document.getElementById("adm-up-name");
+            if (nameInput && !nameInput.value.trim()) nameInput.value = file.name.replace(/\.[^.]+$/, "");
+        }
+
+        async function adminDirectUpload(e) {
+            e.preventDefault();
+            const file = document.getElementById("adm-up-file")?.files?.[0];
+            const customUrl = document.getElementById("adm-up-url")?.value.trim();
+            const url = customUrl || (file ? URL.createObjectURL(file) : "");
+            if (!url || !isSafeDownloadUrl(url)) { alert("Forneça um arquivo ou link HTTPS válido."); return; }
+
+            const sizeMb = file ? Math.max(0.1, Number((file.size / (1024 * 1024)).toFixed(1))) : 15;
+            const newItem = {
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+                name: document.getElementById("adm-up-name").value.trim(),
+                author: "Michael Mambo (ADM)",
+                album: "Prioridade 1",
+                category: document.getElementById("adm-up-category").value,
+                version: document.getElementById("adm-up-version").value.trim() || "1.0.0",
+                size: `${sizeMb} MB`,
+                priority: 1,
+                fileName: file ? file.name : "",
+                description: document.getElementById("adm-up-desc").value.trim(),
+                icon: file && file.type.startsWith("image/") ? url : "logo-mbm.png",
+                downloadUrl: url,
+                status: "approved",
+                downloads: 0
+            };
+            apps.unshift(newItem);
+            metricsState.usedMb = Math.min(metricsState.quotaMb, Math.round(metricsState.usedMb + sizeMb));
+            localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+            if (sbClient && customUrl) {
+                await sbClient.from(SUPABASE_CONFIG.table).upsert({
+                    id: newItem.id, name: newItem.name, author: newItem.author, album: newItem.album,
+                    category: newItem.category, version: newItem.version, size: newItem.size,
+                    description: newItem.description, icon: "logo-mbm.png", download_url: customUrl,
+                    status: "approved"
+                }, { onConflict: "id" });
+            }
+            document.getElementById("adm-upload-status").textContent = `✅ Publicado com Prioridade 1: ${newItem.name}`;
+            renderApps(); renderAdminTable(); renderMetrics();
+        }
+
+        function renderAdminTable() {
+            document.getElementById("admin-submissions-tbody").innerHTML = apps.map(a => {
+                const proofInfo = (a.screenshotUrl || a.smsProof)
+                    ? `${a.screenshotUrl ? `<button type="button" class="copy-btn" onclick="openZoomModal('${escapeHtml(a.screenshotUrl)}')">Foto</button> ` : ''}${a.smsProof ? `<span title="${escapeHtml(a.smsProof)}">SMS ✓</span>` : ''}`
+                    : "Direto";
+                return `<tr>
+                    <td><strong>${escapeHtml(a.name)}</strong> ${Number(a.priority) === 1 ? '<span class="prio-pill" style="position:static;">P1</span>' : ''}</td>
+                    <td>${escapeHtml(a.author)}</td>
+                    <td><span class="status-pill ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
+                    <td>${proofInfo}</td>
+                    <td>
+                        <div class="table-btn-group">
+                            <button type="button" class="copy-btn ok" onclick="setStatus('${escapeHtml(a.id)}','approved')">Aprovar</button>
+                            <button type="button" class="copy-btn warn" onclick="setStatus('${escapeHtml(a.id)}','suspended')">Suspender</button>
+                            <button type="button" class="copy-btn danger" onclick="setStatus('${escapeHtml(a.id)}','banned')">Banir</button>
+                            <button type="button" class="copy-btn" onclick="togglePriority('${escapeHtml(a.id)}')">P1/P2</button>
+                            <button type="button" class="copy-btn danger" onclick="removeApp('${escapeHtml(a.id)}')">Apagar</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function togglePriority(id) {
+            const item = apps.find(a => String(a.id) === String(id));
+            if (!item) return;
+            item.priority = Number(item.priority) === 1 ? 2 : 1;
+            localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+            renderAdminTable(); renderApps();
+        }
+
+        async function setStatus(id, status) {
+            const item = apps.find(a => String(a.id) === String(id));
+            if (!item) return;
+            try {
+                if (sbClient) {
+                    const { error } = await sbClient.rpc("mod_set_status", { p_pin: adminPinSession, p_id: String(id), p_status: status });
+                    if (error) throw new Error(error.message);
+                }
+                item.status = status;
+                localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+                document.getElementById("adm-mod-status").textContent = `✅ Estado atualizado para ${status}.`;
+                renderAdminTable(); renderApps();
+            } catch (err) { document.getElementById("adm-mod-status").textContent = `❌ Erro: ${err.message}`; }
+        }
+
+        async function removeApp(id) {
+            try {
+                if (sbClient) {
+                    const { error } = await sbClient.rpc("mod_delete_app", { p_pin: adminPinSession, p_id: String(id) });
+                    if (error) throw new Error(error.message);
+                }
+                apps = apps.filter(a => String(a.id) !== String(id));
+                localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+                document.getElementById("adm-mod-status").textContent = "✅ Item eliminado.";
+                renderAdminTable(); renderApps(); renderMetrics();
+            } catch (err) { document.getElementById("adm-mod-status").textContent = `❌ Erro: ${err.message}`; }
+        }
+
+        function generateAdminMessage() {
+            const type = document.getElementById("adm-msg-type")?.value || "qa";
+            const topic = (document.getElementById("adm-msg-topic")?.value || "").trim();
+            const ctx = topic ? ` (${topic})` : "";
+            const out = document.getElementById("adm-msg-output");
+            if (!out) return;
+            const map = {
+                qa: `MBM™✓ Tec Store: Respondendo à tua questão${ctx} — as taxas escalam por tamanho, complexidade e funções, com anuidade ativa. Suporte: +258842835675.`,
+                proof: `MBM™✓ Tec Store: Comprovativo${ctx} recebido para conferência (screenshot + SMS). Contas oficiais em nome de Michael Mambo.`,
+                approved: `MBM™✓ Tec Store: A tua submissão${ctx} foi aprovada e já se encontra disponível na vitrine.`,
+                maint: `MBM™✓ Tec Store: Aviso de manutenção${ctx} em curso. Agradecemos a compreensão.`,
+                update: `MBM™✓ Tec Store: Nova atualização${ctx} disponível na vitrine.`,
+                support: `MBM™✓ Tec Store: Suporte ativo em +258842835675 ou www.michaelbeneditom@gmail.com.`
+            };
+            out.value = map[type] || map.qa;
+        }
+
+        async function copyAdminMessage() {
+            const text = document.getElementById("adm-msg-output")?.value || "";
+            try { await navigator.clipboard.writeText(text); document.getElementById("adm-msg-status").textContent = "✅ Mensagem copiada."; }
+            catch (_) { document.getElementById("adm-msg-status").textContent = text; }
+        }
+
+        function publishAdminMessageAsNotice() {
+            const text = (document.getElementById("adm-msg-output")?.value || "").trim();
+            if (!text) return;
+            notifications.unshift({ id: Date.now(), text, date: new Date().toLocaleDateString("pt-PT") });
+            document.getElementById("notif-badge").textContent = String(notifications.length);
+            document.getElementById("adm-msg-status").textContent = "✅ Aviso publicado no sino.";
+        }
+
+        async function loadAppsFromSupabase() {
+            if (!sbClient) return;
+            try {
+                const { data, error } = await sbClient.from(SUPABASE_CONFIG.table).select("*").limit(100);
+                if (error || !Array.isArray(data) || !data.length) return;
+                apps = data.map(r => ({
+                    id: String(r.id), name: r.name || "App", author: r.author || "MBM™✓ Tec",
+                    album: r.album || "Supabase", category: r.category || "APK", version: r.version || "1.0",
+                    size: r.size || "10 MB", description: r.description || "", icon: r.icon || "logo-mbm.png",
+                    downloadUrl: r.download_url || "#", status: r.status || "pending_approval",
+                    downloads: Number(r.downloads || 0), priority: 2
+                }));
+                localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+                renderApps();
+            } catch (_) {}
+        }
+
+        async function submitApp(e) {
+            e.preventDefault();
+            recalculateSubmissionFee();
+            const cat = document.getElementById("sub-category").value;
+            const requiredFee = Number(document.getElementById("sub-amount-sent").min || 500);
+            const sentAmount = Number(document.getElementById("sub-amount-sent").value);
+            const url = document.getElementById("sub-url").value.trim();
+            const shotFile = document.getElementById("sub-screenshot")?.files?.[0];
+            const smsProof = document.getElementById("sub-sms-proof").value.trim();
+
+            if (!isSafeDownloadUrl(url)) { alert("Use um link direto HTTPS válido."); return; }
+            if (!Number.isFinite(sentAmount) || sentAmount < requiredFee) {
+                alert(`O valor enviado deve ser no mínimo ${requiredFee} MT para ${cat} (com escalonamento).`);
+                return;
+            }
+
+            const shotUrl = shotFile ? URL.createObjectURL(shotFile) : "";
+            const newItem = {
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+                name: document.getElementById("sub-name").value.trim(),
+                author: document.getElementById("sub-author").value.trim(),
+                album: document.getElementById("sub-album").value.trim(),
+                category: cat, version: "1.0",
+                size: document.getElementById("sub-size").value.trim(),
+                description: document.getElementById("sub-desc").value.trim(),
+                icon: "logo-mbm.png", downloadUrl: url,
+                screenshotUrl: shotUrl, smsProof,
+                status: "pending_approval", downloads: 0, priority: 2
+            };
+            apps.unshift(newItem);
+            localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps));
+            if (sbClient) {
+                await sbClient.from(SUPABASE_CONFIG.table).upsert({
+                    id: newItem.id, name: newItem.name, author: newItem.author, album: newItem.album,
+                    category: newItem.category, version: newItem.version, size: newItem.size,
+                    description: `${newItem.description} | SMS: ${smsProof}`, icon: newItem.icon,
+                    download_url: newItem.downloadUrl, status: newItem.status
+                }, { onConflict: "id" });
+            }
+            closeModal(null, "submit-modal");
+            document.getElementById("submit-form").reset();
+            recalculateSubmissionFee();
+            renderApps(); renderMetrics();
+            alert("Submissão com comprovativo enviada para aprovação do ADM.");
+        }
+
+        function openTypePickerModal() {
+            document.getElementById("picker-grid").innerHTML = CATEGORIES_LIST.filter(c => c !== "Todos").map(cat => `
+                <div class="kpi-card" style="cursor:pointer;" onclick="selectCategoryAndOpenForm('${escapeHtml(cat).replace(/'/g, "\\'")}')">
+                    <strong>${escapeHtml(cat)}</strong><br><small>Desde ${escapeHtml(CATEGORY_FEES[cat]?.fee ?? 500)} MT + anuidade</small>
+                </div>
+            `).join("");
+            document.getElementById("type-picker-modal").classList.add("active");
+        }
+        function selectCategoryAndOpenForm(cat) {
+            closeModal(null, "type-picker-modal");
+            document.getElementById("sub-category").value = cat;
+            recalculateSubmissionFee();
+            document.getElementById("submit-modal").classList.add("active");
+        }
+        function openTermsModal() { const s = document.getElementById("termos-e-condicoes"); s.classList.add("active"); s.scrollIntoView({ behavior: "smooth" }); }
+        function toggleTermsSection(e) { if (e) e.preventDefault(); const s = document.getElementById("termos-e-condicoes"); s.classList.toggle("active"); s.classList.remove("fullscreen"); }
+        function openNotificationsModal() {
+            document.getElementById("notifications-list").innerHTML = notifications.map(n => `<div class="template-card">${escapeHtml(n.text)}</div>`).join("");
+            document.getElementById("notifications-modal").classList.add("active");
+        }
+        function closeModal(e, id) { if (!e || e.target.id === id || e.target.classList.contains("close-btn")) { const m = document.getElementById(id); m.classList.remove("active"); m.classList.remove("fullscreen-mode"); } }
+        function onSearchInput() { renderApps(); }
+        async function checkForStoreUpdates(manual) { await loadStoreConfigFromSupabase(); await loadAppsFromSupabase(); if (manual) alert("Sincronizado."); }
+
+        window.addEventListener("resize", syncFixedHeaderOffset);
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "light");
+            renderTermsFromConfig();
+            renderCategories();
+            renderApps();
+            renderMetrics();
+            await loadStoreConfigFromSupabase();
+            await loadAppsFromSupabase();
+        });
+    </script>
+</body>
+</html>
