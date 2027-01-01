@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#007bff">
+    <link rel="manifest" href="manifest.json">
+    <title>MBM Tec Store</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root, :root[data-theme="light"] {
+            --bg-page: #f0f4f8;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --bg-accent-soft: #e0f2fe;
+            --text-main: #1f2937;
+            --text-strong: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --border-soft: #e2e8f0;
+            --accent: #0066cc;
+            --accent-strong: #004494;
+            --shadow-surface: #cbd5e1;
+            --shadow-btn: #94a3b8;
+        }
+
+        :root[data-theme="dark"] {
+            --bg-page: #0b1120;
+            --bg-surface: #111827;
+            --bg-subtle: #1e293b;
+            --bg-muted: #1f2937;
+            --bg-accent-soft: #172554;
+            --text-main: #e2e8f0;
+            --text-strong: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-soft: #273549;
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --shadow-surface: #020617;
+            --shadow-btn: #0f172a;
+        }
+
+        :root[data-theme="ocean"] {
+            --bg-page: #e6f4f1;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f0fdfa;
+            --bg-muted: #ccfbf1;
+            --bg-accent-soft: #99f6e4;
+            --text-main: #134e4a;
+            --text-strong: #042f2e;
+            --text-muted: #0f766e;
+            --border-color: #5eead4;
+            --border-soft: #99f6e4;
+            --accent: #0d9488;
+            --accent-strong: #115e59;
+            --shadow-surface: #99f6e4;
+            --shadow-btn: #14b8a6;
+        }
+
+        :root[data-theme="cobalt"] {
+            --bg-page: #09152b;
+            --bg-surface: #102347;
+            --bg-subtle: #153161;
+            --bg-muted: #1b3d78;
+            --bg-accent-soft: #1d4ed8;
+            --text-main: #dbeafe;
+            --text-strong: #eff6ff;
+            --text-muted: #93c5fd;
+            --border-color: #2563eb;
+            --border-soft: #1e40af;
+            --accent: #3b82f6;
+            --accent-strong: #1d4ed8;
+            --shadow-surface: #050c1a;
+            --shadow-btn: #0c1b36;
+        }
+
+        :root[data-theme="emerald"] {
+            --bg-page: #071b14;
+            --bg-surface: #0e2d22;
+            --bg-subtle: #133d2e;
+            --bg-muted: #194f3c;
+            --bg-accent-soft: #065f46;
+            --text-main: #d1fae5;
+            --text-strong: #ecfdf5;
+            --text-muted: #6ee7b7;
+            --border-color: #10b981;
+            --border-soft: #047857;
+            --accent: #10b981;
+            --accent-strong: #059669;
+            --shadow-surface: #03110c;
+            --shadow-btn: #082118;
+        }
+
+        :root[data-theme="violet"] {
+            --bg-page: #140b24;
+            --bg-surface: #21123b;
+            --bg-subtle: #2c194f;
+            --bg-muted: #382063;
+            --bg-accent-soft: #4c1d95;
+            --text-main: #ede9fe;
+            --text-strong: #f5f3ff;
+            --text-muted: #c4b5fd;
+            --border-color: #8b5cf6;
+            --border-soft: #6d28d9;
+            --accent: #a855f7;
+            --accent-strong: #7e22ce;
+            --shadow-surface: #0b0517;
+            --shadow-btn: #170b2b;
+        }
+
+        :root[data-theme="expresso"] {
+            --bg-page: #1c130e;
+            --bg-surface: #2c1e16;
+            --bg-subtle: #3b281d;
+            --bg-muted: #4a3325;
+            --bg-accent-soft: #5c3d28;
+            --text-main: #f3e8df;
+            --text-strong: #fffaf5;
+            --text-muted: #d6b89c;
+            --border-color: #9c6644;
+            --border-soft: #7f5539;
+            --accent: #c68b59;
+            --accent-strong: #9c6644;
+            --shadow-surface: #110b08;
+            --shadow-btn: #211610;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: clip;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            overscroll-behavior: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        body { padding: 330px 10px 76px; }
+
+        .halo-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 950;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            overflow: hidden;
+            padding: 6px 10px 4px;
+            background-color: var(--bg-page);
+            border-bottom: 1px solid var(--border-soft);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+            contain: layout style;
+        }
+
+        .halo-header > * { position: relative; z-index: 2; }
+
+        .header-top-utils {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .header-utils-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .icon-util-btn, .theme-select {
+            position: relative;
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-strong);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 0 var(--border-color);
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 1.5px solid var(--bg-surface);
+        }
+
+        .title-stair { display: flex; flex-direction: column; align-items: center; }
+
+        .stair-top {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, var(--accent-strong) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.05;
+        }
+
+        .stair-bottom {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
+            margin-top: 1px;
+        }
+
+        .stair-bottom sup { font-size: 8px; vertical-align: top; margin-left: 1px; color: var(--text-muted); }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(145deg, var(--accent), var(--accent-strong));
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 8px;
+            margin-left: 3px;
+        }
+
+        .hero-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 900px;
+            margin: 2px auto 4px;
+        }
+
+        .hero-left { display: flex; justify-content: flex-start; }
+        .hero-center { display: flex; justify-content: center; padding: 2px 4px 4px; }
+        .hero-right { display: flex; justify-content: flex-end; }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -3px, 0); }
+        }
+
+        .brand-logo {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: linear-gradient(145deg, var(--bg-surface) 0%, var(--bg-accent-soft) 100%);
+            padding: 5px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 4px 0 var(--accent-strong), 0 10px 18px rgba(0, 102, 204, 0.2);
+            animation: floatLogo 3.4s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--accent-strong);
+            background: var(--bg-accent-soft);
+            padding: 2px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+        }
+
+        header p.subtitle {
+            font-size: clamp(8.8px, 2.4vw, 11.5px);
+            color: var(--text-muted);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .action-btn {
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-muted) 100%);
+            color: var(--text-strong);
+            border: 1.5px solid var(--border-color);
+            padding: 5px 8px;
+            border-radius: 12px;
+            font-size: 10.5px;
+            line-height: 1.15;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 0 var(--shadow-btn);
+            text-align: center;
+            max-width: 112px;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #ffffff;
+            border-color: var(--accent-strong);
+            box-shadow: 0 2px 0 var(--shadow-surface);
+        }
+
+        .action-btn.install-btn {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border-color: #047857;
+            max-width: none;
+            border-radius: 999px;
+            padding: 5px 14px;
+            margin-bottom: 4px;
+        }
+
+        .top-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; max-width: 900px; margin: 2px auto 0; }
+        .search-container { width: 100%; max-width: 900px; margin: 5px auto 5px; }
+
+        #search-input {
+            width: 100%;
+            padding: 7px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 999px;
+            font-size: 12.5px;
+            background: var(--bg-surface);
+            color: var(--text-strong);
+            outline: none;
+            box-shadow: 0 2px 0 var(--shadow-surface);
+        }
+
+        .categories {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+            max-width: 900px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            padding: 2px 2px 4px;
+            margin: 0 auto 2px;
+            scrollbar-width: none;
+            contain: layout style;
+        }
+
+        .categories::-webkit-scrollbar { display: none; }
+
+        .cat-btn {
+            background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg-muted) 100%);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 2px 0 var(--shadow-btn);
+        }
+
+        .cat-btn.active {
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #ffffff;
+            border-color: var(--accent-strong);
+        }
+
+        .folder-breadcrumb {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto 6px;
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .crumb-current { color: var(--text-strong); font-weight: 800; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto 16px;
+            contain: layout style;
+        }
+
+        @media (min-width: 560px) {
+            .grid-container { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); }
+        }
+
+        .app-card {
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
+            padding: 8px 6px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 3px 0 var(--shadow-surface);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            min-width: 0;
+            contain: layout style;
+        }
+
+        .app-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-surface);
+            border-radius: 12px;
+            margin: 0 auto 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1.5px solid var(--border-soft);
+        }
+
+        .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+        .app-name {
+            font-weight: 700;
+            font-size: 10.5px;
+            color: var(--text-strong);
+            margin-bottom: 1px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .app-version { font-size: 9px; color: var(--text-muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .scan-pill {
+            display: inline-block;
+            font-size: 8.5px;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 1px 6px;
+            margin-bottom: 5px;
+        }
+        .scan-pill.safe { background: #dcfce7; color: #166534; }
+        .scan-pill.warn { background: #fef3c7; color: #92400e; }
+        .scan-pill.danger { background: #fee2e2; color: #991b1b; }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 5px 0;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            border: 1.5px solid var(--accent-strong);
+            box-shadow: 0 2px 0 var(--shadow-surface);
+            cursor: pointer;
+        }
+
+        .download-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .empty-msg { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 12.5px; font-weight: 600; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            z-index: 1000;
+            contain: layout style;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            width: 100%;
+            max-width: 620px;
+            max-height: 92vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border-radius: 20px;
+            padding: 18px;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 8px 0 var(--shadow-btn);
+            text-align: center;
+            position: relative;
+            will-change: transform;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-muted);
+            color: var(--text-strong);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-desc { font-size: 12.5px; color: var(--text-main); margin: 8px 0 10px; line-height: 1.45; text-align: left; }
+        .modal-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+
+        .scanner-box {
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-subtle);
+            border-radius: 12px;
+            padding: 9px 11px;
+            margin-bottom: 10px;
+            text-align: left;
+            font-size: 11px;
+        }
+
+        .guide-carousel {
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-subtle);
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        .guide-carousel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-strong);
+            margin-bottom: 8px;
+        }
+        .guide-viewport {
+            position: relative;
+            width: 100%;
+            height: 190px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-soft);
+        }
+        .guide-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.25s ease;
+        }
+        .guide-slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .guide-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .guide-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            font-size: 10.5px;
+            padding: 5px 8px;
+        }
+        .guide-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .guide-dots {
+            display: flex;
+            gap: 5px;
+        }
+        .guide-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border-color);
+            border: none;
+            cursor: pointer;
+        }
+        .guide-dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .download-progress {
+            display: none;
+            margin-top: 8px;
+            text-align: left;
+            font-size: 11px;
+            color: var(--accent-strong);
+            font-weight: 700;
+        }
+
+        .download-progress.active { display: block; }
+
+        .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 7px; margin: 10px 0 14px; text-align: left; }
+        .picker-item { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 8px; cursor: pointer; }
+        .picker-item strong { display: block; font-size: 11.5px; color: var(--text-strong); margin-bottom: 2px; }
+        .picker-item span { font-size: 10px; color: var(--accent); font-weight: 700; }
+
+        .form-group { text-align: left; margin-bottom: 9px; }
+        .form-group label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; color: var(--text-strong); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 12px;
+            background: var(--bg-subtle);
+            color: var(--text-strong);
+        }
+        .field-hint {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            display: block;
+        }
+
+        .upload-box {
+            border: 2px dashed var(--accent);
+            padding: 10px;
+            border-radius: 12px;
+            background: var(--bg-accent-soft);
+        }
+
+        .icon-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+        .icon-preview-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--accent); background: var(--bg-surface); display: none; }
+        .guide-thumbs-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+        .guide-thumb-item { width: 56px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color); }
+
+        .fee-box { background: var(--bg-accent-soft); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 8px 10px; text-align: left; margin-bottom: 10px; font-size: 11px; }
+        .fee-amount { font-size: 14px; font-weight: 800; color: var(--accent-strong); margin-top: 2px; }
+
+        .creator-terms-gate { border: 1.5px solid var(--border-color); background: var(--bg-subtle); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; }
+        .creator-terms-scroll { max-height: 132px; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; font-size: 11px; line-height: 1.45; color: var(--text-main); margin-top: 6px; }
+        .creator-terms-scroll p { margin-bottom: 6px; }
+        .creator-terms-scroll p:last-child { margin-bottom: 0; }
+        .gate-status { font-size: 10px; font-weight: 700; color: #b45309; margin-top: 6px; }
+        .gate-status.done { color: #047857; }
+
+        .accounts-box { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 10px; text-align: left; margin-bottom: 10px; }
+        .accounts-box h3 { font-size: 11.5px; margin-bottom: 6px; color: var(--text-strong); }
+        .account-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: 11px; }
+        .account-row:last-child { border-bottom: none; }
+
+        .copy-btn {
+            background: var(--bg-accent-soft);
+            color: var(--accent-strong);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .copy-btn.danger { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
+        .copy-btn.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .copy-btn.ok { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+
+        .checkbox-line { display: flex; align-items: flex-start; gap: 6px; text-align: left; font-size: 11px; color: var(--text-main); margin-bottom: 8px; }
+        .checkbox-line input { width: auto; margin-top: 2px; }
+
+        .reviews-section { margin-top: 14px; border-top: 1.5px solid var(--border-soft); padding-top: 12px; text-align: left; }
+        .star-picker { display: inline-flex; gap: 4px; font-size: 20px; cursor: pointer; margin-bottom: 6px; }
+        .star-picker span { color: #cbd5e1; }
+        .star-picker span.active { color: #f59e0b; }
+
+        .comment-card { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px; }
+        .comment-header { display: flex; justify-content: space-between; font-weight: 700; color: var(--text-strong); margin-bottom: 3px; }
+        .comment-stars { color: #f59e0b; font-size: 11px; }
+        .adm-reply-box { margin-top: 6px; margin-left: 12px; background: var(--bg-accent-soft); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 6px; font-size: 11px; }
+
+        .admin-tabs { display: flex; gap: 6px; margin: 8px 0 12px; overflow-x: auto; padding-bottom: 2px; }
+        .admin-tab-btn { background: var(--bg-muted); color: var(--text-strong); border: 1.5px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .admin-tab-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent-strong); }
+        .admin-tab-pane { display: none; text-align: left; }
+        .admin-tab-pane.active { display: block; }
+
+        .kpi-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+        .kpi-card { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 9px; text-align: left; }
+        .kpi-card small { font-size: 10px; color: var(--text-muted); font-weight: 700; display: block; }
+        .kpi-card strong { font-size: 15px; color: var(--text-strong); }
+        .kpi-bar { height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; margin-top: 5px; }
+        .kpi-bar > span { display: block; height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+
+        .admin-table-container { overflow-x: auto; width: 100%; border: 1.5px solid var(--border-color); border-radius: 12px; font-size: 11px; }
+        .admin-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .admin-table th, .admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+        .admin-table th { background: var(--bg-muted); font-weight: 700; color: var(--text-strong); }
+
+        .status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; }
+        .status-pill.pending { background: #fef3c7; color: #92400e; }
+        .status-pill.approved { background: #d1fae5; color: #065f46; }
+        .status-pill.suspended { background: #ffedd5; color: #9a3412; }
+        .status-pill.rejected { background: #fee2e2; color: #991b1b; }
+
+        .table-btn-group { display: flex; flex-wrap: wrap; gap: 4px; }
+        .template-card { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 10px; margin-bottom: 8px; text-align: left; }
+        .support-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+        .support-action { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 13px; text-decoration: none; color: #ffffff; }
+
+        .terms-section {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin: 14px auto 0;
+            background: var(--bg-surface);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1.5px solid var(--border-color);
+            text-align: left;
+            position: relative;
+        }
+        .terms-section.active { display: block; }
+        .terms-section h2 { font-size: 15px; margin-bottom: 6px; padding-right: 28px; color: var(--text-strong); }
+        .terms-section h3 { font-size: 12.5px; color: var(--accent-strong); margin: 10px 0 3px; }
+        .terms-section p, .terms-section li { font-size: 11.5px; color: var(--text-main); line-height: 1.55; margin-bottom: 4px; }
+        .terms-section ul { padding-left: 16px; }
+
+        .footer-comments-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #ffffff;
+            border: 1.5px solid var(--accent-strong);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .fab-counter {
+            background: #ef4444;
+            color: #ffffff;
+            border: 1.5px solid #ffffff;
+            border-radius: 999px;
+            padding: 0 5px;
+            font-size: 9.5px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .floating-comments-drawer {
+            display: none;
+            position: fixed;
+            right: 14px;
+            bottom: 62px;
+            width: min(370px, calc(100vw - 28px));
+            max-height: 62vh;
+            overflow-y: auto;
+            z-index: 970;
+            background: var(--bg-surface);
+            border: 2px solid var(--border-color);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 8px 0 var(--shadow-btn), 0 16px 32px rgba(15, 23, 42, 0.2);
+            text-align: left;
+        }
+        .floating-comments-drawer.active { display: block; }
+
+        footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 940;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: 7px 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            user-select: none;
+        }
+        .footer-bar-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .secret-copy { cursor: pointer; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <header class="halo-header" id="sticky-top-header">
+        <div class="header-top-utils">
+            <div class="header-utils-group">
+                <button type="button" class="icon-util-btn" onclick="openSupportModal()">🎧 Suporte</button>
+                <button type="button" class="icon-util-btn" id="update-check-btn" onclick="checkForStoreUpdates(true)">🔄 Atualizações</button>
+            </div>
+            <div class="header-utils-group">
+                <select id="theme-select" class="theme-select" aria-label="Selecionar tema" onchange="applyTheme(this.value)">
+                    <option value="light">☀️ Branco</option>
+                    <option value="dark">🌙 Escuro</option>
+                    <option value="ocean">🌊 Oceano</option>
+                    <option value="cobalt">🔵 Cobalto</option>
+                    <option value="emerald">🟢 Esmeralda</option>
+                    <option value="violet">🟣 Violeta</option>
+                    <option value="expresso">☕ Expresso</option>
+                </select>
+                <button type="button" class="icon-util-btn" onclick="openNotificationsModal()">
+                    🔔 Avisos
+                    <span class="notif-badge" id="notif-badge">1</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="title-stair">
+            <span class="stair-top">Tec Store</span>
+            <span class="stair-bottom">MBM<sup>TM</sup><span class="brand-badge">✓</span></span>
+        </div>
+
+        <div class="hero-row">
+            <div class="hero-left">
+                <button type="button" class="action-btn" onclick="openTermsModal()">Termos e<br>Condições</button>
+            </div>
+            <div class="hero-center">
+                <img src="logo-mbm.png" alt="Logo MBM Tec Store" class="brand-logo" onerror="this.style.display='none'">
+            </div>
+            <div class="hero-right">
+                <button type="button" class="action-btn primary" onclick="openTypePickerModal()">Publicar App /<br>Produto</button>
+            </div>
+        </div>
+
+        <div>
+            <div class="verified-badge">✓ Verificado · 🛡️ Scanner Ativo</div>
+        </div>
+        <p class="subtitle">Aplicativos, software e conteúdos digitais com download direto da Tec Store</p>
+
+        <div class="top-actions">
+            <button id="install-btn" class="action-btn install-btn" style="display: none;" onclick="installPWA()">Instalar Loja</button>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Pesquisar por nome, autor, álbum..." oninput="onSearchInput()">
+        </div>
+
+        <nav class="categories" id="category-bar"></nav>
+    </header>
+
+    <div class="folder-breadcrumb" id="folder-breadcrumb"></div>
+    <main id="app-grid" class="grid-container"></main>
+
+    <section class="terms-section" id="termos-e-condicoes">
+        <button type="button" class="close-btn" onclick="toggleTermsSection(event)">✕</button>
+        <h2>Termos e Condições de Utilização — MBM Tec Store</h2>
+        <p><strong>Última atualização:</strong> Janeiro de 2027 · <strong>Titular e responsável legal:</strong> Michael Mambo (Moçambique).</p>
+        <h3>1. Objeto, Natureza Jurídica e Alcance</h3>
+        <ul>
+            <li>A <strong>MBM Tec Store</strong> constitui uma plataforma digital de curadoria, catalogação e distribuição direta de aplicações, softwares, músicas, efeitos sonoros, plugins, modelos e ativos digitais.</li>
+            <li>O acesso à plataforma implica adesão integral e irrevogável às presentes cláusulas, sem prejuízo das normas imperativas aplicáveis.</li>
+        </ul>
+        <h3>2. Propriedade Intelectual, Autoria e Garantias do Criador</h3>
+        <ul>
+            <li>Cada criador ou desenvolvedor garante deter titularidade originária ou licença válida para publicar o ficheiro, ícone, capa e metadados submetidos.</li>
+            <li>É expressamente proibida a distribuição de obras contrafeitas, pacotes adulterados ou violação de direitos de terceiros.</li>
+        </ul>
+        <h3>3. Segurança Digital, Análise de Vírus e Moderação</h3>
+        <ul>
+            <li>Todos os itens submetidos são sujeitos a análise automatizada de integridade e verificação heurística de URLs/ficheiros.</li>
+        </ul>
+        <h3>4. Taxas, Anuidade Obrigatória e Contas Oficiais</h3>
+        <ul>
+            <li>A publicação e a permanência no catálogo dependem da liquidação da taxa aplicável (a partir de <strong>500 MT</strong>) e da <strong>anuidade obrigatória</strong>.</li>
+            <li>Os pagamentos oficiais destinam-se exclusivamente a <strong>Michael Mambo</strong> (Millennium bim N/C 357003457 · NIB MZN 000100000035700345757 · NUIB MZN 202410000485505 · M-Pesa 842835675 · e-Mola 872835675).</li>
+        </ul>
+        <h3>5. Limitação de Responsabilidade, Sanções e Foro</h3>
+        <ul>
+            <li>Aplica-se a lei moçambicana e o foro competente da cidade de Maputo.</li>
+        </ul>
+        <div style="margin-top:12px; text-align:right;">
+            <button type="button" class="action-btn" onclick="toggleTermsSection(event)">Fechar Termos</button>
+        </div>
+    </section>
+
+    <aside class="floating-comments-drawer" id="floating-comments-drawer" aria-label="Comentários e avaliações">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+                <strong style="font-size:13px; color:var(--text-strong);">💬 Comentários e Estrelas</strong>
+                <div id="drawer-target-label" style="font-size:10px; color:var(--accent); font-weight:700;">Feed geral da loja</div>
+            </div>
+            <button type="button" class="close-btn" style="position:static; width:26px; height:26px; font-size:12px;" onclick="toggleFloatingCommentsDrawer()">✕</button>
+        </div>
+        <form onsubmit="submitDrawerComment(event)" style="margin-bottom:10px;">
+            <div class="star-picker" id="drawer-star-picker">
+                <span onclick="setDrawerRating(1)" class="active">★</span>
+                <span onclick="setDrawerRating(2)" class="active">★</span>
+                <span onclick="setDrawerRating(3)" class="active">★</span>
+                <span onclick="setDrawerRating(4)" class="active">★</span>
+                <span onclick="setDrawerRating(5)" class="active">★</span>
+            </div>
+            <div class="form-group"><input type="text" id="drawer-comment-author" required placeholder="Teu nome"></div>
+            <div class="form-group"><textarea id="drawer-comment-text" rows="2" required placeholder="Escreve um comentário ou resposta..."></textarea></div>
+            <button type="submit" class="download-btn" style="padding:6px 0;">Publicar Comentário</button>
+        </form>
+        <div id="drawer-comments-list"></div>
+    </aside>
+
+    <div class="modal" id="app-modal" onclick="closeModal(event, 'app-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'app-modal')">✕</button>
+            <div class="app-icon" id="modal-icon" style="width: 60px; height: 60px;"></div>
+            <h2 id="modal-name" style="margin-bottom: 2px; font-size:17px;"></h2>
+            <p id="modal-category" style="font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 6px;"></p>
+            <div class="modal-meta">
+                <span>Autor: <strong id="modal-author"></strong></span>
+                <span>Álbum: <strong id="modal-album"></strong></span>
+                <span>Versão: <strong id="modal-ver"></strong></span>
+                <span>Tamanho: <strong id="modal-size"></strong></span>
+            </div>
+            <div class="scanner-box" id="modal-scanner-report"></div>
+
+            <div class="guide-carousel" id="guide-carousel">
+                <div class="guide-carousel-header">
+                    <span>📸 Guia Visual de Instalação e Uso (máx. 3 fotos WebP)</span>
+                    <span id="guide-counter">1 / 3</span>
+                </div>
+                <div class="guide-viewport">
+                    <div class="guide-track" id="guide-track"></div>
+                </div>
+                <div class="guide-nav">
+                    <button type="button" class="copy-btn" onclick="stepGuideSlide(-1)">← Anterior</button>
+                    <div class="guide-dots" id="guide-dots"></div>
+                    <button type="button" class="copy-btn" onclick="stepGuideSlide(1)">Seguinte →</button>
+                </div>
+            </div>
+
+            <p class="modal-desc" id="modal-desc"></p>
+            <button type="button" id="modal-dl" class="download-btn" style="padding: 9px 0; font-size: 12px;" onclick="startDirectStoreDownload(activeAppIdForModal, event)">Baixar Direto da Tec Store</button>
+            <div class="download-progress" id="modal-download-progress"></div>
+            <div class="reviews-section">
+                <h3 style="font-size:13px; margin-bottom:6px;">Avaliações e Comentários</h3>
+                <form onsubmit="submitComment(event)" style="margin-bottom:10px;">
+                    <div class="star-picker" id="star-picker">
+                        <span onclick="setRating(1)" class="active">★</span>
+                        <span onclick="setRating(2)" class="active">★</span>
+                        <span onclick="setRating(3)" class="active">★</span>
+                        <span onclick="setRating(4)" class="active">★</span>
+                        <span onclick="setRating(5)" class="active">★</span>
+                    </div>
+                    <div class="form-group"><input type="text" id="comment-author" required placeholder="Teu nome"></div>
+                    <div class="form-group"><textarea id="comment-text" rows="2" required placeholder="Deixa a tua observação..."></textarea></div>
+                    <button type="submit" class="download-btn" style="padding:6px 0;">Enviar Comentário</button>
+                </form>
+                <div id="comments-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="support-modal" onclick="closeModal(event, 'support-modal')">
+        <div class="modal-content" style="max-width:380px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'support-modal')">✕</button>
+            <h2 style="font-size:17px; margin-bottom:4px;">Suporte Técnico MBM</h2>
+            <p style="font-size:12px; color:var(--text-muted);">Atendimento direto: <strong>+258 84 283 5675</strong></p>
+            <div class="support-grid">
+                <a href="https://wa.me/258842835675?text=Ol%C3%A1%20Suporte%20MBM%20Tec%20Store!" target="_blank" rel="noopener noreferrer" class="support-action" style="background:#16a34a;">💬 Conversar no WhatsApp</a>
+                <a href="tel:+258842835675" class="support-action" style="background:#0066cc;">📞 Ligar Agora</a>
+                <a href="sms:+258842835675" class="support-action" style="background:#475569;">✉️ Enviar SMS</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="notifications-modal" onclick="closeModal(event, 'notifications-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'notifications-modal')">✕</button>
+            <h2 style="font-size:17px; text-align:left; margin-bottom:8px;">Avisos e Atualizações</h2>
+            <div id="notifications-list" style="text-align:left;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="type-picker-modal" onclick="closeModal(event, 'type-picker-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'type-picker-modal')">✕</button>
+            <h2 style="margin-bottom: 4px; text-align: left; font-size:17px;">O que pretendes publicar?</h2>
+            <p style="font-size: 11.5px; color: var(--text-muted); text-align: left; margin-bottom: 8px;">Escolhe a categoria para abrir o formulário com compressão WebP.</p>
+            <div class="picker-grid" id="picker-grid"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="submit-modal" onclick="closeModal(event, 'submit-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'submit-modal')">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-right:34px;">
+                <h2 style="text-align:left; font-size:16px;">Submissão Granular</h2>
+                <button type="button" class="copy-btn" onclick="switchToTypePicker()">Trocar tipo</button>
+            </div>
+            <form id="submit-form" onsubmit="submitApp(event)">
+                <div class="form-group">
+                    <label for="sub-category">Categoria *</label>
+                    <select id="sub-category" required onchange="onCategoryFormChange()"></select>
+                </div>
+                <div class="fee-box">
+                    <div id="fee-tier-label">Faixa: Conteúdo leve</div>
+                    <div class="fee-amount" id="fee-amount-display">Taxa base: 500 MT · Anuidade obrigatória</div>
+                </div>
+                <div class="form-group"><label for="sub-name">Nome *</label><input type="text" id="sub-name" required></div>
+                <div class="form-group"><label for="sub-author">Autor *</label><input type="text" id="sub-author" required></div>
+                <div class="form-group"><label for="sub-email">E-mail do Criador *</label><input type="email" id="sub-email" required></div>
+                <div class="form-group"><label for="sub-device">ID do Dispositivo *</label><input type="text" id="sub-device" required placeholder="Ex: DEV-ANDROID-01"></div>
+                <div class="form-group"><label for="sub-album">Álbum / Pasta *</label><input type="text" id="sub-album" required></div>
+                <div id="dynamic-fields-container"></div>
+                <div class="form-group"><label for="sub-size">Tamanho do Ficheiro *</label><input type="text" id="sub-size" required placeholder="Ex: 15 MB"></div>
+                <div class="form-group"><label for="sub-desc">Descrição Completa *</label><textarea id="sub-desc" rows="2" required></textarea></div>
+                <div class="form-group upload-box">
+                    <label for="sub-icon-file" style="color:var(--accent-strong);">🖼️ Ícone / Capa da App (WebP automático, opcional)</label>
+                    <input type="file" id="sub-icon-file" accept="image/*" onchange="handleIconCompression(this.files[0])">
+                    <input type="hidden" id="compressed-icon-data">
+                    <div class="icon-preview-row">
+                        <img id="sub-icon-preview" class="icon-preview-thumb" alt="Pré-visualização do ícone">
+                        <p style="font-size: 10px; color: var(--text-muted); margin:0;" id="icon-compression-status">Nenhuma imagem selecionada (usa o logo padrão se ficar vazio)</p>
+                    </div>
+                </div>
+                <div class="form-group upload-box">
+                    <label for="sub-guide-files" style="color:var(--accent-strong);">📸 Fotos de Instruções / Uso (até 3, WebP obrigatório)</label>
+                    <input type="file" id="sub-guide-files" accept="image/*" multiple onchange="handleGuideCompression(this.files, 'sub')">
+                    <p style="font-size: 10px; color: var(--text-muted); margin-top:4px;" id="sub-guide-status">Nenhuma foto de instrução selecionada (até 3)</p>
+                    <div class="guide-thumbs-strip" id="sub-guide-thumbs"></div>
+                </div>
+                <div class="form-group">
+                    <label for="sub-url">Link direto do ficheiro (HTTPS) *</label>
+                    <input type="url" id="sub-url" required placeholder="https://.../app.apk ou .zip / .mp3">
+                    <span class="field-hint">Obrigatório terminar na extensão real do ficheiro (.apk, .zip, .mp3, .pdf, etc.). Páginas web (/blob/, /tree/) são bloqueadas.</span>
+                </div>
+                <div class="form-group"><label for="sub-contact">Contacto (WhatsApp / Telefone) *</label><input type="text" id="sub-contact" required></div>
+                <div class="accounts-box">
+                    <h3>Contas Oficiais — Titular: Michael Mambo</h3>
+                    <div class="account-row"><span><strong>Millennium bim N/C:</strong> 357003457</span><button type="button" class="copy-btn" onclick="copyAccountText('357003457', this)">Copiar</button></div>
+                    <div class="account-row"><span><strong>NIB (MZN):</strong> 000100000035700345757</span><button type="button" class="copy-btn" onclick="copyAccountText('000100000035700345757', this)">Copiar</button></div>
+                    <div class="account-row"><span><strong>NUIB (MZN):</strong> 202410000485505</span><button type="button" class="copy-btn" onclick="copyAccountText('202410000485505', this)">Copiar</button></div>
+                    <div class="account-row"><span><strong>M-Pesa:</strong> 842835675</span><button type="button" class="copy-btn" onclick="copyAccountText('842835675', this)">Copiar</button></div>
+                    <div class="account-row"><span><strong>e-Mola:</strong> 872835675</span><button type="button" class="copy-btn" onclick="copyAccountText('872835675', this)">Copiar</button></div>
+                </div>
+                <div class="form-group"><label for="sub-tx-id">ID / Código da transação *</label><input type="text" id="sub-tx-id" required></div>
+                <div class="form-group"><label for="sub-amount-sent">Valor enviado (MT) *</label><input type="number" id="sub-amount-sent" required min="100" step="1"></div>
+                <div class="form-group upload-box">
+                    <label for="sub-proof-file" style="color:var(--accent-strong);">📸 Comprovativo (WebP local) *</label>
+                    <input type="file" id="sub-proof-file" accept="image/*" required onchange="handleImageCompression(this.files[0])">
+                    <input type="hidden" id="compressed-proof-data">
+                    <p style="font-size: 10px; color: var(--text-muted); margin-top:4px;" id="compression-status">Tamanho original: 0 KB | Comprimido: 0 KB</p>
+                </div>
+                <div class="creator-terms-gate">
+                    <strong style="font-size:11.5px; color:var(--text-strong);">📜 Leitura Obrigatória — Cláusulas de Submissão</strong>
+                    <div class="creator-terms-scroll" id="creator-terms-scroll" onscroll="checkCreatorTermsScroll()">
+                        <p><strong>1. Autoria e Licenciamento:</strong> Declara deter direitos integrais ou licença válida sobre o pacote submetido.</p>
+                        <p><strong>2. Integridade do Ficheiro:</strong> O link e o tamanho declarados devem corresponder ao ficheiro real.</p>
+                        <p><strong>3. Pagamento e Anuidade:</strong> A taxa base aplicável e a anuidade obrigatória destinam-se a <strong>Michael Mambo</strong>.</p>
+                        <p><strong>4. Auditoria e Retenção:</strong> Gera <em>timestamp</em> e log de 12 dígitos.</p>
+                    </div>
+                    <div class="gate-status" id="creator-terms-status">Role até ao fim do resumo para desbloquear as confirmações.</div>
+                </div>
+                <label class="checkbox-line">
+                    <input type="checkbox" id="sub-read-terms" disabled required onchange="updateSubmitGate()">
+                    <span>Confirmo a <strong>leitura obrigatória dos termos de submissão</strong> e aceito a <strong>anuidade obrigatória</strong>.</span>
+                </label>
+                <label class="checkbox-line">
+                    <input type="checkbox" id="sub-confirm-auth" disabled required onchange="updateSubmitGate()">
+                    <span>Declaro <strong>100% de autoria</strong> e pagamento para <strong>Michael Mambo</strong>.</span>
+                </label>
+                <button type="submit" id="sub-submit-btn" class="download-btn" style="padding: 8px 0; font-size: 12px;" disabled>Submeter com Timestamp</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="admin-pin-modal" onclick="closeModal(event, 'admin-pin-modal')">
+        <div class="modal-content" style="max-width:360px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'admin-pin-modal')">✕</button>
+            <h2 style="margin-bottom: 6px; text-align: left; font-size:16px;">Login ADM (12 Dígitos)</h2>
+            <form onsubmit="verifyAdminPin(event)">
+                <div class="form-group">
+                    <label for="admin-pin-input">PIN de 12 dígitos *</label>
+                    <input type="password" id="admin-pin-input" required maxlength="12" inputmode="numeric" placeholder="••••••••••••">
+                </div>
+                <button type="submit" class="download-btn" style="padding: 8px 0;">Entrar no Painel ADM</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="admin-panel-modal" onclick="closeModal(event, 'admin-panel-modal')">
+        <div class="modal-content" style="max-width: 900px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'admin-panel-modal')">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-right:34px;">
+                <h2 style="margin-bottom: 2px; text-align: left; font-size:17px;">Painel ADM — Cockpit Supabase</h2>
+                <button type="button" class="copy-btn warn" id="pin-4click-btn" onclick="handleFourClickPinToggle()">PIN Edit: Bloqueado (0/4)</button>
+            </div>
+            <div id="pin-editor-box" class="template-card" style="display:none; margin-top:8px;">
+                <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Novo PIN de 12 dígitos (desbloqueado por 4 cliques)</label>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="new-adm-pin" maxlength="12" inputmode="numeric" placeholder="Ex: 908172635441" style="flex:1; padding:6px 10px; border:1px solid var(--border-color); border-radius:8px;">
+                    <button type="button" class="copy-btn ok" onclick="saveNewAdminPin()">Guardar PIN</button>
+                </div>
+            </div>
+            <div class="kpi-strip" style="margin-top:8px;">
+                <div class="kpi-card">
+                    <small>Crescimento de Adesão</small>
+                    <strong id="kpi-growth">0.0%</strong>
+                    <span id="kpi-segments" style="font-size:10px; color:var(--text-muted);">0 registos</span>
+                </div>
+                <div class="kpi-card">
+                    <small>Downloads Totais</small>
+                    <strong id="kpi-downloads">0</strong>
+                    <span style="font-size:10px; color:var(--text-muted);">Contagem real/sessão</span>
+                </div>
+                <div class="kpi-card">
+                    <small>Espaço Supabase</small>
+                    <strong id="kpi-storage">0 / 1024 MB</strong>
+                    <div class="kpi-bar"><span id="kpi-storage-bar"></span></div>
+                </div>
+                <div class="kpi-card">
+                    <small>Submissões Pendentes</small>
+                    <strong id="kpi-pending">0</strong>
+                    <span style="font-size:10px; color:#b45309;">Aguardam revisão</span>
+                </div>
+            </div>
+            <div class="admin-tabs">
+                <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('auditoria', this)">📋 Fila & Ações</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('upload', this)">⬆️ Upload Direto</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('blacklist', this)">🚫 Lista Negra</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('logs', this)">🧾 Logs (12 Dígitos)</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminTab('avisos', this)">📢 Avisos & Respostas</button>
+            </div>
+            <div id="adm-tab-auditoria" class="admin-tab-pane active">
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead><tr><th>Produto</th><th>Autor / Dispositivo</th><th>TX / Timestamp</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="admin-submissions-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="adm-tab-upload" class="admin-tab-pane">
+                <form id="admin-direct-form" onsubmit="adminDirectUpload(event)">
+                    <div class="form-group"><label>Categoria *</label><select id="adm-cat" required></select></div>
+                    <div class="form-group"><label>Nome *</label><input type="text" id="adm-name" required></div>
+                    <div class="form-group"><label>Autor *</label><input type="text" id="adm-author" required value="MBM Tec"></div>
+                    <div class="form-group"><label>Álbum *</label><input type="text" id="adm-album" required value="Lançamentos 2027"></div>
+                    <div class="form-group"><label>Versão *</label><input type="text" id="adm-version" required></div>
+                    <div class="form-group"><label>Tamanho *</label><input type="text" id="adm-size" required></div>
+                    <div class="form-group upload-box">
+                        <label for="adm-icon-file" style="color:var(--accent-strong);">🖼️ Ícone / Capa da App (WebP automático, opcional)</label>
+                        <input type="file" id="adm-icon-file" accept="image/*" onchange="handleAdminIconCompression(this.files[0])">
+                        <input type="hidden" id="adm-compressed-icon-data">
+                        <div class="icon-preview-row">
+                            <img id="adm-icon-preview" class="icon-preview-thumb" alt="Pré-visualização do ícone ADM">
+                            <p style="font-size: 10px; color: var(--text-muted); margin:0;" id="adm-icon-compression-status">Nenhuma imagem selecionada (usa o logo padrão se ficar vazio)</p>
+                        </div>
+                    </div>
+                    <div class="form-group upload-box">
+                        <label for="adm-guide-files" style="color:var(--accent-strong);">📸 Fotos de Instruções / Uso (até 3, WebP obrigatório)</label>
+                        <input type="file" id="adm-guide-files" accept="image/*" multiple onchange="handleGuideCompression(this.files, 'adm')">
+                        <p style="font-size: 10px; color: var(--text-muted); margin-top:4px;" id="adm-guide-status">Nenhuma foto de instrução selecionada (até 3)</p>
+                        <div class="guide-thumbs-strip" id="adm-guide-thumbs"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Link direto do ficheiro (HTTPS) *</label>
+                        <input type="url" id="adm-url" required placeholder="https://.../app.apk ou .zip / .mp3">
+                        <span class="field-hint">Apenas links diretos para ficheiros reais (.apk, .zip, .mp3, .pdf, etc.).</span>
+                    </div>
+                    <div class="form-group"><label>Descrição *</label><textarea id="adm-desc" rows="2" required></textarea></div>
+                    <button type="submit" id="adm-upload-btn" class="download-btn" style="padding:8px 0;">Publicar Imediatamente</button>
+                </form>
+            </div>
+            <div id="adm-tab-blacklist" class="admin-tab-pane">
+                <div class="form-group">
+                    <label>Banir permanentemente (e-mail ou ID de dispositivo)</label>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="ban-input" placeholder="Ex: fraudador@mail.com ou DEV-09">
+                        <button type="button" class="copy-btn danger" onclick="addBlacklistManual()">Banir</button>
+                    </div>
+                </div>
+                <div id="blacklist-list"></div>
+            </div>
+            <div id="adm-tab-logs" class="admin-tab-pane"><div id="audit-logs-list"></div></div>
+            <div id="adm-tab-avisos" class="admin-tab-pane">
+                <div class="template-card">
+                    <strong style="font-size:12px;">Respostas Automáticas para Criadores & Devs</strong>
+                    <div class="table-btn-group" style="margin-top:6px;">
+                        <button type="button" class="copy-btn ok" onclick="fillQuickReply('aprovado')">Aprovado</button>
+                        <button type="button" class="copy-btn warn" onclick="fillQuickReply('upload')">Erro Upload</button>
+                        <button type="button" class="copy-btn" onclick="fillQuickReply('pagamento')">Pagamento</button>
+                        <button type="button" class="copy-btn danger" onclick="fillQuickReply('suspenso')">Suspensão</button>
+                    </div>
+                    <div id="quick-reply-preview" style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">Seleccione um modelo acima.</div>
+                </div>
+                <div id="admin-templates-list"></div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Aviso personalizado:</label>
+                    <input type="text" id="adm-custom-notif" placeholder="Escreva aviso...">
+                </div>
+                <button type="button" class="download-btn" style="padding:8px 0;" onclick="sendCustomNotification()">Disparar para todos</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="proof-viewer-modal" onclick="closeModal(event, 'proof-viewer-modal')">
+        <div class="modal-content" style="max-width:440px;" onclick="event.stopPropagation()">
+            <button type="button" class="close-btn" onclick="closeModal(null, 'proof-viewer-modal')">✕</button>
+            <h2 style="font-size:15px; margin-bottom:8px;">Auditoria de Comprovativo</h2>
+            <div id="proof-viewer-body" style="text-align:left; font-size:12px;"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bar-inner">
+            <span>
+                <span id="secret-trigger" class="secret-copy" onclick="handleSecretClick()">&copy;</span> 2027 MBM Tec ·
+                <a href="#termos-e-condicoes" style="color:inherit; font-weight:600;" onclick="toggleTermsSection(event)">Termos e Condições</a>
+            </span>
+            <button type="button" class="footer-comments-btn" id="floating-comment-fab" onclick="toggleFloatingCommentsDrawer()">
+                💬 Comentários
+                <span class="fab-counter" id="fab-unread-counter" style="display:none;">0</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const SUPABASE_CONFIG = {
+            url: "https://atibuhbxqdbyzrlrugik.supabase.co",
+            anonKey: "Sb_publishable_rvq_b7sfzXWIfJOpu7FazA_UbNwUchz",
+            table: "submissions_moderation"
+        };
+
+        const THEME_STORAGE_KEY = "mbm_tec_store_theme";
+        const STORE_VERSION_KEY = "mbm_tec_store_version";
+        const APPS_CACHE_KEY = "mbm_tec_store_apps_cache_v1";
+        const CURRENT_STORE_VERSION = "2027.01.04";
+        const VALID_THEMES = ["light", "dark", "ocean", "cobalt", "emerald", "violet", "expresso"];
+        const ALLOWED_FILE_EXTENSIONS = /\.(apk|aab|zip|rar|7z|mp3|wav|flac|m4a|ogg|mp4|mkv|webm|pdf|epub|ttf|otf|woff2?|png|jpe?g|webp|svg|psd|ai|fig|blend|fbx|obj|dll|vst3?)$/i;
+
+        let adminPin12 = "908172635441";
+        let pinClickCount = 0;
+        let pinEditUnlocked = false;
+        let isAdminLoggedIn = false;
+        let activeAppIdForModal = null;
+        let activeGuideSlides = [];
+        let guideSlideIndex = 0;
+        let pendingSubGuides = [];
+        let pendingAdmGuides = [];
+        let selectedRating = 5;
+        let drawerRating = 5;
+        let unreadCommentsCount = 1;
+        let renderedCount = 0;
+        let creatorTermsScrolledToEnd = false;
+        let swRegistration = null;
+        const BATCH_SIZE = 12;
+
+        const metricsState = {
+            downloadsTotal: 0,
+            growthPct: 0,
+            usedMb: 0,
+            quotaMb: 1024
+        };
+
+        const CATEGORIES_LIST = [
+            "Todos", "APK", "Redes Sociais", "Jogos", "Software",
+            "Temas e Wallpapers", "Documentos e E-books", "Fontes e Tipografia",
+            "Ativos de Design", "Templates de Negócios", "Música",
+            "Vídeos e Videoclipes", "Efeitos Sonoros", "Plugins e Extensões",
+            "Scripts e Modelos", "Fotografia e Stock",
+            "Modificações (Mods) e Add-ons", "Cursos e Tutoriais", "Modelos 3D e Animações"
+        ];
+
+        const CATEGORY_FEES = {
+            "Fontes e Tipografia": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Temas e Wallpapers": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Efeitos Sonoros": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Documentos e E-books": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Scripts e Modelos": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Templates de Negócios": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Ativos de Design": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Fotografia e Stock": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Música": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Plugins e Extensões": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "APK": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Redes Sociais": { tier: "Base (500 MT + ajuste)", fee: 500 },
+            "Modificações (Mods) e Add-ons": { tier: "Escala (600 MT + anuidade)", fee: 600 },
+            "Cursos e Tutoriais": { tier: "Escala (600 MT + anuidade)", fee: 600 },
+            "Vídeos e Videoclipes": { tier: "Escala (600 MT + anuidade)", fee: 600 },
+            "Software": { tier: "Escala (750 MT + anuidade)", fee: 750 },
+            "Jogos": { tier: "Escala (750 MT + anuidade)", fee: 750 },
+            "Modelos 3D e Animações": { tier: "Escala (750 MT + anuidade)", fee: 750 }
+        };
+
+        const DYNAMIC_CATEGORY_CONFIG = {
+            "Música": [
+                { id: "song-duration", label: "Duração exata (Ex: 03:45) *", req: true },
+                { id: "song-bpm", label: "BPM (Ex: 120) *", req: true },
+                { id: "song-format", label: "Formato de áudio *", options: ["MP3", "WAV", "FLAC", "M4A"] }
+            ],
+            "APK": [
+                { id: "apk-min", label: "Android Mínimo *", req: true },
+                { id: "apk-arch", label: "Arquitetura *", options: ["Universal", "arm64-v8a", "armeabi-v7a", "x86_64"] }
+            ],
+            "Efeitos Sonoros": [{ id: "sfx-type", label: "Tipo de efeito *", options: ["Transição", "Ambiente", "Interface UI", "Voz"] }],
+            "Plugins e Extensões": [{ id: "plugin-compat", label: "Compatibilidade (DAW/App) *", req: true }],
+            "Softwares & Jogos": [{ id: "sw-os", label: "Sistema Operativo *", options: ["Android", "Windows", "Multiplataforma"] }],
+            "Fontes e Tipografia": [{ id: "font-type", label: "Formato", options: ["TTF", "OTF", "Pacote Completo"] }]
+        };
+
+        const ADMIN_TEMPLATES = [
+            "🚀 Nova atualização disponível na loja! Confira os novos conteúdos.",
+            "🎵 Novo lançamento de áudio adicionado. Ouça e baixe já!",
+            "📢 Lembrete: renovação da anuidade mantém o produto ativo no servidor."
+        ];
+
+        let notifications = [{ id: 1, text: "Bem-vindo à MBM Tec Store! Download direto e scanner ativo.", date: "Hoje" }];
+        let blacklist = [];
+        let auditLogs = [];
+
+        let commentsByApp = {
+            "global": [{ id: 100, author: "MBM Tec", rating: 5, text: "Bem-vindo ao mural de comentários da loja!", reply: "" }],
+            "1": [{ id: 101, author: "Carlos M.", rating: 5, text: "Muito veloz!", reply: "Obrigado!" }]
+        };
+
+        const FALLBACK_APPS = [
+            { id: "1", name: "Quick-market", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Aplicativos Oficiais", category: "APK", version: "2.1.0", size: "15 MB", description: "Marketplace oficial.", icon: "logo-mbm.png", downloadUrl: "./quick-market.apk", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "2", name: "MBM Player Pro", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Ferramentas Multimédia", category: "Software", version: "1.0.4", size: "42 MB", description: "Leitor avançado.", icon: "logo-mbm.png", downloadUrl: "./mbm-player-pro.apk", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "3", name: "Som da Katembe", author: "Michael_Popopo_Boy", email: "popopo@mbm.mz", device: "DEV-ART-01", album: "Singles 2026", category: "Música", version: "03:20 MP3", size: "8 MB", description: "Produção local.", icon: "logo-mbm.png", downloadUrl: "./som-da-katembe.mp3", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "4", name: "Pack SFX Pro", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Áudio", category: "Efeitos Sonoros", version: "1.0", size: "22 MB", description: "Efeitos sonoros Pro.", icon: "logo-mbm.png", downloadUrl: "./pack-sfx-pro.zip", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "5", name: "MBM Gestor", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Produtividade", category: "Software", version: "1.2.0", size: "19 MB", description: "Gestão rápida de tarefas.", icon: "logo-mbm.png", downloadUrl: "./mbm-gestor.apk", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "6", name: "MBM Audio Studio", author: "Michael-pro-Studio", email: "studio@mbm.mz", device: "DEV-ART-02", album: "Áudio", category: "Plugins e Extensões", version: "2.0.1", size: "31 MB", description: "Utilitários de áudio.", icon: "logo-mbm.png", downloadUrl: "./mbm-audio-studio.zip", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "7", name: "Notas Rápidas", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Produtividade", category: "APK", version: "1.1.3", size: "9 MB", description: "Bloco de notas leve.", icon: "logo-mbm.png", downloadUrl: "./notas-rapidas.apk", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "8", name: "Finanças Pessoais", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Modelos", category: "Templates de Negócios", version: "1.5.0", size: "6 MB", description: "Controlo de orçamento.", icon: "logo-mbm.png", downloadUrl: "./financas-pessoais.zip", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] },
+            { id: "9", name: "Wallpapers HD MBM", author: "MBM Tec", email: "adm@mbm.mz", device: "DEV-ADM-01", album: "Visual", category: "Temas e Wallpapers", version: "1.0.2", size: "27 MB", description: "Fundos em alta resolução.", icon: "logo-mbm.png", downloadUrl: "./wallpapers-hd-mbm.zip", status: "approved", authTimestamp: "2026-12-31T10:00:00Z", guides: [] }
+        ];
+
+        function loadAppsCache() {
+            try {
+                const raw = localStorage.getItem(APPS_CACHE_KEY);
+                if (!raw) return FALLBACK_APPS.map(item => ({ ...item }));
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            } catch (_) {}
+            return FALLBACK_APPS.map(item => ({ ...item }));
+        }
+
+        function saveAppsCache(list) {
+            try {
+                localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        let apps = loadAppsCache();
+        let currentCategory = "Todos";
+        let secretClickCount = 0;
+        let secretLastClickTime = 0;
+        let searchTimeout = null;
+
+        function syncFixedHeaderOffset() {
+            const header = document.getElementById("sticky-top-header");
+            if (!header) return;
+            const h = Math.ceil(header.getBoundingClientRect().height);
+            document.body.style.paddingTop = `${h + 10}px`;
+        }
+
+        function isValidDirectFileUrl(rawUrl, allowRelative = false) {
+            const url = (rawUrl || "").trim();
+            if (!url || url === "#") {
+                return { ok: false, reason: "O link de download está vazio." };
+            }
+            if (allowRelative && url.startsWith("./")) {
+                const cleanRel = url.split("?")[0].split("#")[0];
+                if (!ALLOWED_FILE_EXTENSIONS.test(cleanRel)) {
+                    return { ok: false, reason: "O caminho relativo não aponta para um ficheiro válido." };
+                }
+                return { ok: true, url };
+            }
+            let parsed;
+            try {
+                parsed = new URL(url);
+            } catch (_) {
+                return { ok: false, reason: "Formato de URL inválido. Use um link HTTPS completo." };
+            }
+            if (parsed.protocol !== "https:") {
+                return { ok: false, reason: "Apenas ligações HTTPS são permitidas." };
+            }
+            const lowerPath = parsed.pathname.toLowerCase();
+            if (
+                parsed.hostname.toLowerCase() === "github.com" &&
+                (lowerPath.includes("/blob/") || lowerPath.includes("/tree/") || lowerPath.includes("/releases/tag/"))
+            ) {
+                return { ok: false, reason: "Links de página web do GitHub (/blob/, /tree/, /releases/tag/) não são aceites. Use o link direto do ficheiro (releases/download ou raw.githubusercontent.com)." };
+            }
+            if (!ALLOWED_FILE_EXTENSIONS.test(lowerPath)) {
+                return { ok: false, reason: "O link deve apontar diretamente para um ficheiro suportado (.apk, .zip, .mp3, .wav, .pdf, etc.)." };
+            }
+            return { ok: true, url: parsed.toString() };
+        }
+
+        function applyTheme(themeName) {
+            const valid = VALID_THEMES.includes(themeName) ? themeName : "light";
+            document.documentElement.setAttribute("data-theme", valid);
+            const sel = document.getElementById("theme-select");
+            if (sel) sel.value = valid;
+            try { localStorage.setItem(THEME_STORAGE_KEY, valid); } catch (_) {}
+        }
+
+        function initTheme() {
+            let saved = "light";
+            try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "light"; } catch (_) {}
+            applyTheme(saved);
+        }
+
+        function parseSizeToMb(sizeStr) {
+            if (!sizeStr) return 0;
+            const match = String(sizeStr).match(/([\d.]+)\s*(gb|mb|kb)/i);
+            if (!match) return 0;
+            const val = parseFloat(match[1]);
+            const unit = match[2].toLowerCase();
+            if (unit === "gb") return val * 1024;
+            if (unit === "kb") return val / 1024;
+            return val;
+        }
+
+        function recalculateStorageFromCatalog() {
+            const total = apps.reduce((sum, item) => sum + parseSizeToMb(item.size), 0);
+            metricsState.usedMb = Number(total.toFixed(1));
+        }
+
+        function normalizeSupabaseRow(row, index) {
+            const guides = Array.isArray(row.guides) ? row.guides.slice(0, 3) : [];
+            return {
+                id: String(row.id || `sb-${index}`),
+                name: row.name || row.app_name || "App sem nome",
+                author: row.author || row.developer || "MBM Tec",
+                email: row.email || "adm@mbm.mz",
+                device: row.device || "SUPABASE",
+                album: row.album || "Catálogo Supabase",
+                category: row.category || "APK",
+                version: row.version || "1.0",
+                size: row.size || (typeof row.size_mb === "number" ? `${row.size_mb} MB` : "10 MB"),
+                description: row.description || "Item verificado no catálogo MBM Tec.",
+                icon: row.icon || "logo-mbm.png",
+                downloadUrl: row.download_url || row.downloadUrl || "#",
+                transactionId: row.transaction_id || "SUPABASE",
+                status: row.status || "approved",
+                authTimestamp: row.updated_at || row.created_at || new Date().toISOString(),
+                downloads: typeof row.downloads === "number" ? row.downloads : 0,
+                guides
+            };
+        }
+
+        async function loadApprovedAppsFromSupabase() {
+            if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return;
+            try {
+                const res = await fetch(
+                    `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?select=*&order=updated_at.desc&limit=100`,
+                    {
+                        cache: "no-store",
+                        headers: {
+                            apikey: SUPABASE_CONFIG.anonKey,
+                            Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`
+                        }
+                    }
+                );
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (!Array.isArray(rows) || rows.length === 0) return;
+
+                const remoteApps = rows.map(normalizeSupabaseRow);
+                const remoteMap = new Map(remoteApps.map(a => [a.id, a]));
+                const keptLocal = FALLBACK_APPS.filter(a => !remoteMap.has(a.id));
+                apps = [...remoteApps, ...keptLocal];
+                saveAppsCache(apps);
+
+                let remoteDownloads = 0;
+                rows.forEach(r => { if (typeof r.downloads === "number") remoteDownloads += r.downloads; });
+                if (remoteDownloads > metricsState.downloadsTotal) metricsState.downloadsTotal = remoteDownloads;
+
+                renderedCount = 0;
+                renderApps();
+                renderAdminMetrics();
+            } catch (err) {
+                console.warn("Falha ao ler do Supabase:", err);
+            }
+        }
+
+        function scanAppSecurity(app) {
+            const rawUrl = (app.downloadUrl || "").trim();
+            const lower = rawUrl.toLowerCase();
+            const findings = [];
+            if (!rawUrl || rawUrl === "#") {
+                return { level: "warn", badge: "⚠️ Pendente", summary: "Verificação parcial: ficheiro ainda sem origem válida." };
+            }
+            if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("vbscript:")) {
+                return { level: "danger", badge: "☣️ Risco Crítico", summary: "Bloqueado pelo analisador: esquema de URL perigoso." };
+            }
+            const check = isValidDirectFileUrl(rawUrl, true);
+            if (!check.ok) {
+                return { level: "warn", badge: "⚠️ Link Inválido", summary: check.reason };
+            }
+            if (/\.(exe|bat|cmd|scr|vbs|ps1|msi)(\?|#|$)/i.test(lower)) findings.push("Executável de alto risco detetado.");
+            if (/(grabify|iplogger|bit\.ly|tinyurl|ngrok|free-crack|keygen)/i.test(lower)) findings.push("Domínio suspeito.");
+            if (findings.length > 0) return { level: "danger", badge: "☣️ Alerta", summary: findings.join(" ") };
+            return { level: "safe", badge: "🛡️ Limpo", summary: "Link direto validado e pronto para download." };
+        }
+
+        async function checkForStoreUpdates(manual = false) {
+            const btn = document.getElementById("update-check-btn");
+            if (btn) btn.disabled = true;
+            let foundRemoteUpdate = false;
+            try {
+                if (swRegistration) {
+                    await swRegistration.update();
+                    if (swRegistration.waiting) {
+                        swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+                        foundRemoteUpdate = true;
+                    }
+                }
+                const resp = await fetch(`manifest.json?t=${Date.now()}`, { cache: "no-store" });
+                if (resp.ok) {
+                    const manifest = await resp.json();
+                    const remoteVer = manifest.version || CURRENT_STORE_VERSION;
+                    const seenVer = localStorage.getItem(STORE_VERSION_KEY) || CURRENT_STORE_VERSION;
+                    if (remoteVer !== seenVer) {
+                        foundRemoteUpdate = true;
+                        localStorage.setItem(STORE_VERSION_KEY, remoteVer);
+                    }
+                }
+            } catch (_) {}
+            await loadApprovedAppsFromSupabase();
+            renderedCount = 0;
+            renderApps();
+            if (btn) btn.disabled = false;
+            if (manual) {
+                alert(foundRemoteUpdate ? "Novas atualizações aplicadas!" : "A MBM Tec Store já está atualizada.");
+            }
+        }
+
+        async function startDirectStoreDownload(appId, event) {
+            if (event) { event.preventDefault(); event.stopPropagation(); }
+            const app = apps.find(a => a.id === appId);
+            if (!app) return;
+            const scan = scanAppSecurity(app);
+            if (scan.level === "danger") {
+                alert(`Download bloqueado: ${scan.summary}`);
+                return;
+            }
+            const validation = isValidDirectFileUrl(app.downloadUrl, true);
+            if (!validation.ok) {
+                alert(`Download indisponível: ${validation.reason}`);
+                return;
+            }
+            registerDownload(app.id);
+            const a = document.createElement("a");
+            a.href = validation.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function registerDownload(appId) {
+            if (!appId) return;
+            metricsState.downloadsTotal += 1;
+            const target = apps.find(a => a.id === appId);
+            if (target) target.downloads = (target.downloads || 0) + 1;
+            const base = Math.max(1, apps.length);
+            metricsState.growthPct = Number(((metricsState.downloadsTotal / base) * 10).toFixed(1));
+            saveAppsCache(apps);
+            renderAdminMetrics();
+            syncSupabaseAction({ id: appId, downloads: (target ? target.downloads : metricsState.downloadsTotal), updated_at: new Date().toISOString() });
+        }
+
+        function renderAdminMetrics() {
+            const growthEl = document.getElementById("kpi-growth");
+            const segEl = document.getElementById("kpi-segments");
+            const dlEl = document.getElementById("kpi-downloads");
+            const stEl = document.getElementById("kpi-storage");
+            const barEl = document.getElementById("kpi-storage-bar");
+            const pendEl = document.getElementById("kpi-pending");
+            if (!growthEl) return;
+            recalculateStorageFromCatalog();
+            growthEl.textContent = `+${metricsState.growthPct.toFixed(1)}%`;
+            segEl.textContent = `${apps.length} registos no catálogo`;
+            dlEl.textContent = metricsState.downloadsTotal.toLocaleString("pt-PT");
+            const pct = Math.min(100, Math.round((metricsState.usedMb / metricsState.quotaMb) * 100));
+            stEl.textContent = `${metricsState.usedMb} / ${metricsState.quotaMb} MB (${pct}%)`;
+            barEl.style.width = `${pct}%`;
+            if (pendEl) pendEl.textContent = String(apps.filter(a => a.status === "pending").length);
+        }
+
+        async function syncSupabaseAction(payload) {
+            if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) {
+                return { ok: false, error: "Configuração do Supabase ausente." };
+            }
+            try {
+                const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        apikey: SUPABASE_CONFIG.anonKey,
+                        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+                        Prefer: "resolution=merge-duplicates,return=minimal"
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    return { ok: false, error: errText || `HTTP ${res.status}` };
+                }
+                return { ok: true };
+            } catch (err) {
+                return { ok: false, error: err.message || "Erro de rede ao ligar ao Supabase." };
+            }
+        }
+
+        function generateLogCode12() {
+            let code = "";
+            for (let i = 0; i < 12; i++) code += Math.floor(Math.random() * 10);
+            return code;
+        }
+
+        function recordAuditLog(action) {
+            const entry = { code: generateLogCode12(), action, at: new Date().toISOString() };
+            auditLogs.unshift(entry);
+        }
+
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (ctx.state === "suspended") ctx.resume();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.08);
+            } catch (_) {}
+        }
+
+        function handleFourClickPinToggle() {
+            pinClickCount += 1;
+            if (pinClickCount >= 4) {
+                pinClickCount = 0;
+                pinEditUnlocked = !pinEditUnlocked;
+                document.getElementById("pin-editor-box").style.display = pinEditUnlocked ? "block" : "none";
+            }
+            const stateLabel = pinEditUnlocked ? "Desbloqueado" : "Bloqueado";
+            document.getElementById("pin-4click-btn").textContent = `PIN Edit: ${stateLabel} (${pinClickCount}/4)`;
+        }
+
+        function saveNewAdminPin() {
+            const nextPin = document.getElementById("new-adm-pin").value.trim();
+            if (!/^\d{12}$/.test(nextPin)) { alert("Introduza exactamente 12 dígitos numéricos."); return; }
+            adminPin12 = nextPin;
+            pinEditUnlocked = false;
+            pinClickCount = 0;
+            document.getElementById("new-adm-pin").value = "";
+            document.getElementById("pin-editor-box").style.display = "none";
+            document.getElementById("pin-4click-btn").textContent = "PIN Edit: Bloqueado (0/4)";
+            recordAuditLog("PIN ADM de 12 dígitos actualizado.");
+            alert("PIN actualizado com sucesso.");
+        }
+
+        function fillQuickReply(kind) {
+            const map = {
+                aprovado: "Olá! A sua submissão na MBM Tec Store foi revista e aprovada.",
+                upload: "Olá! Identificámos uma falha temporária no envio. Tente novamente.",
+                pagamento: "Olá! O comprovativo para Michael Mambo encontra-se em validação.",
+                suspenso: "Olá! Aplicámos uma suspensão preventiva por violação dos Termos."
+            };
+            document.getElementById("quick-reply-preview").textContent = map[kind] || map.aprovado;
+        }
+
+        function updateFabCounter() {
+            const badge = document.getElementById("fab-unread-counter");
+            if (!badge) return;
+            if (unreadCommentsCount > 0) {
+                badge.textContent = `+${unreadCommentsCount}`;
+                badge.style.display = "inline-flex";
+            } else {
+                badge.style.display = "none";
+            }
+        }
+
+        function toggleFloatingCommentsDrawer() {
+            const drawer = document.getElementById("floating-comments-drawer");
+            const willOpen = !drawer.classList.contains("active");
+            drawer.classList.toggle("active", willOpen);
+            if (willOpen) { unreadCommentsCount = 0; updateFabCounter(); renderDrawerComments(); }
+        }
+
+        function setDrawerRating(n) { drawerRating = n; document.querySelectorAll("#drawer-star-picker span").forEach((s, i) => s.classList.toggle("active", i < n)); }
+        function getActiveDrawerBucket() { return (activeAppIdForModal && document.getElementById("app-modal").classList.contains("active")) ? activeAppIdForModal : "global"; }
+
+        function renderDrawerComments() {
+            const bucket = getActiveDrawerBucket();
+            const appObj = apps.find(a => a.id === bucket);
+            document.getElementById("drawer-target-label").textContent = appObj ? `Item: ${appObj.name}` : "Feed geral da loja";
+            const list = commentsByApp[bucket] || [];
+            document.getElementById("drawer-comments-list").innerHTML = list.length ? list.map(c => `
+                <div class="comment-card">
+                    <div class="comment-header"><span>${c.author}</span><span class="comment-stars">${"★".repeat(c.rating)}${"☆".repeat(5 - c.rating)}</span></div>
+                    <div>${c.text}</div>
+                    ${c.reply ? `<div class="adm-reply-box"><strong>ADM MBM Tec:</strong> ${c.reply}</div>` : ""}
+                </div>
+            `).join("") : '<p style="font-size:11px; color:var(--text-muted);">Sem comentários ainda.</p>';
+        }
+
+        function submitDrawerComment(event) {
+            event.preventDefault();
+            const bucket = getActiveDrawerBucket();
+            if (!commentsByApp[bucket]) commentsByApp[bucket] = [];
+            commentsByApp[bucket].unshift({
+                id: Date.now(),
+                author: document.getElementById("drawer-comment-author").value.trim(),
+                rating: drawerRating,
+                text: document.getElementById("drawer-comment-text").value.trim(),
+                reply: ""
+            });
+            document.getElementById("drawer-comment-author").value = "";
+            document.getElementById("drawer-comment-text").value = "";
+            playBeep();
+            renderDrawerComments();
+            if (activeAppIdForModal === bucket) renderComments();
+        }
+
+        function compressImageToWebP(file, { inputId, statusId, previewId = null, maxWidth = 900, quality = 0.65, onDone = null }) {
+            if (!file) return;
+            const statusTarget = statusId ? document.getElementById(statusId) : null;
+            const inputTarget = inputId ? document.getElementById(inputId) : null;
+            const previewTarget = previewId ? document.getElementById(previewId) : null;
+            const originalSizeKB = (file.size / 1024).toFixed(1);
+            if (statusTarget) statusTarget.textContent = `Tamanho original: ${originalSizeKB} KB | A comprimir...`;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    const scaleSize = maxWidth / img.width;
+                    canvas.width = img.width > maxWidth ? maxWidth : img.width;
+                    canvas.height = img.width > maxWidth ? Math.round(img.height * scaleSize) : img.height;
+                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL("image/webp", quality);
+                    const compressedKB = (((dataUrl.length - 23) * 3) / 4 / 1024).toFixed(1);
+                    if (inputTarget) inputTarget.value = dataUrl;
+                    if (previewTarget) { previewTarget.src = dataUrl; previewTarget.style.display = "block"; }
+                    if (statusTarget) statusTarget.textContent = `✅ Original: ${originalSizeKB} KB -> WebP: ${compressedKB} KB`;
+                    if (typeof onDone === "function") onDone(dataUrl, originalSizeKB, compressedKB);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageCompression(file) { compressImageToWebP(file, { inputId: "compressed-proof-data", statusId: "compression-status" }); }
+        function handleIconCompression(file) { if (!file) { resetIconUploadPreview(); return; } compressImageToWebP(file, { inputId: "compressed-icon-data", statusId: "icon-compression-status", previewId: "sub-icon-preview", maxWidth: 512, quality: 0.8 }); }
+        function handleAdminIconCompression(file) { if (!file) { resetAdminIconUploadPreview(); return; } compressImageToWebP(file, { inputId: "adm-compressed-icon-data", statusId: "adm-icon-compression-status", previewId: "adm-icon-preview", maxWidth: 512, quality: 0.8 }); }
+
+        function handleGuideCompression(fileList, scope) {
+            const files = Array.from(fileList || []).slice(0, 3);
+            const statusEl = document.getElementById(`${scope}-guide-status`);
+            const thumbsEl = document.getElementById(`${scope}-guide-thumbs`);
+            if (!files.length) {
+                if (scope === "sub") pendingSubGuides = [];
+                else pendingAdmGuides = [];
+                if (thumbsEl) thumbsEl.innerHTML = "";
+                if (statusEl) statusEl.textContent = "Nenhuma foto de instrução selecionada (até 3)";
+                return;
+            }
+            const results = [];
+            let completed = 0;
+            files.forEach((file, idx) => {
+                const defaultCaptions = ["Passo 1: Instalar ficheiro", "Passo 2: Inicializar app", "Passo 3: Usar e configurar"];
+                compressImageToWebP(file, {
+                    maxWidth: 720,
+                    quality: 0.62,
+                    onDone: (dataUrl, origKb, compKb) => {
+                        results[idx] = { src: dataUrl, caption: `${defaultCaptions[idx] || "Instrução"} (${compKb} KB WebP)` };
+                        completed += 1;
+                        if (completed === files.length) {
+                            const finalGuides = results.filter(Boolean);
+                            if (scope === "sub") pendingSubGuides = finalGuides;
+                            else pendingAdmGuides = finalGuides;
+                            if (thumbsEl) {
+                                thumbsEl.innerHTML = finalGuides.map(g => `<img class="guide-thumb-item" src="${g.src}" alt="${g.caption}">`).join("");
+                            }
+                            if (statusEl) {
+                                statusEl.textContent = `✅ ${finalGuides.length} foto(s) comprimida(s) em WebP (original ${origKb} KB -> ${compKb} KB).`;
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function resetIconUploadPreview() {
+            document.getElementById("compressed-icon-data").value = "";
+            const p = document.getElementById("sub-icon-preview");
+            p.removeAttribute("src"); p.style.display = "none";
+            document.getElementById("icon-compression-status").textContent = "Nenhuma imagem selecionada (usa o logo padrão se ficar vazio)";
+            pendingSubGuides = [];
+            const gThumbs = document.getElementById("sub-guide-thumbs");
+            const gStatus = document.getElementById("sub-guide-status");
+            const gInput = document.getElementById("sub-guide-files");
+            if (gThumbs) gThumbs.innerHTML = "";
+            if (gStatus) gStatus.textContent = "Nenhuma foto de instrução selecionada (até 3)";
+            if (gInput) gInput.value = "";
+        }
+
+        function resetAdminIconUploadPreview() {
+            document.getElementById("adm-icon-file").value = "";
+            document.getElementById("adm-compressed-icon-data").value = "";
+            const p = document.getElementById("adm-icon-preview");
+            p.removeAttribute("src"); p.style.display = "none";
+            document.getElementById("adm-icon-compression-status").textContent = "Nenhuma imagem selecionada (usa o logo padrão se ficar vazio)";
+            pendingAdmGuides = [];
+            const gThumbs = document.getElementById("adm-guide-thumbs");
+            const gStatus = document.getElementById("adm-guide-status");
+            const gInput = document.getElementById("adm-guide-files");
+            if (gThumbs) gThumbs.innerHTML = "";
+            if (gStatus) gStatus.textContent = "Nenhuma foto de instrução selecionada (até 3)";
+            if (gInput) gInput.value = "";
+        }
+
+        function buildGuideSlidesForApp(app) {
+            const rawGuides = Array.isArray(app.guides) ? app.guides.slice(0, 3) : [];
+            if (rawGuides.length > 0) {
+                return rawGuides.map((g, i) => typeof g === "string"
+                    ? { src: g, caption: `Instrução ${i + 1} de ${rawGuides.length}` }
+                    : g
+                );
+            }
+            const fallbackSrc = app.icon || "logo-mbm.png";
+            return [
+                { src: fallbackSrc, caption: `1. Baixe ${app.name} diretamente pela Tec Store.` },
+                { src: fallbackSrc, caption: `2. Abra o ficheiro e confirme as permissões necessárias.` },
+                { src: fallbackSrc, caption: `3. Inicialize e siga os passos de configuração no ecrã.` }
+            ];
+        }
+
+        function renderGuideCarousel() {
+            const track = document.getElementById("guide-track");
+            const dots = document.getElementById("guide-dots");
+            const counter = document.getElementById("guide-counter");
+            const total = activeGuideSlides.length || 1;
+            guideSlideIndex = Math.max(0, Math.min(guideSlideIndex, total - 1));
+            track.innerHTML = activeGuideSlides.map((slide, idx) => `
+                <div class="guide-slide">
+                    <img src="${slide.src}" alt="Instrução ${idx + 1}" onerror="this.src='logo-mbm.png'">
+                    <div class="guide-caption">${slide.caption}</div>
+                </div>
+            `).join("");
+            track.style.transform = `translateX(-${guideSlideIndex * 100}%)`;
+            counter.textContent = `${guideSlideIndex + 1} / ${total}`;
+            dots.innerHTML = activeGuideSlides.map((_, idx) => `
+                <button type="button" class="guide-dot ${idx === guideSlideIndex ? "active" : ""}" onclick="goToGuideSlide(${idx})" aria-label="Foto ${idx + 1}"></button>
+            `).join("");
+        }
+
+        function stepGuideSlide(delta) {
+            const total = activeGuideSlides.length || 1;
+            guideSlideIndex = (guideSlideIndex + delta + total) % total;
+            renderGuideCarousel();
+        }
+
+        function goToGuideSlide(idx) {
+            guideSlideIndex = idx;
+            renderGuideCarousel();
+        }
+
+        function resetCreatorTermsGate() {
+            creatorTermsScrolledToEnd = false;
+            const scroller = document.getElementById("creator-terms-scroll");
+            if (scroller) scroller.scrollTop = 0;
+            ["sub-read-terms", "sub-confirm-auth", "sub-submit-btn"].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.type === "checkbox") el.checked = false;
+                el.disabled = true;
+            });
+            const status = document.getElementById("creator-terms-status");
+            if (status) { status.textContent = "Role até ao fim do resumo para desbloquear as confirmações."; status.classList.remove("done"); }
+        }
+
+        function checkCreatorTermsScroll() {
+            const scroller = document.getElementById("creator-terms-scroll");
+            if (!scroller) return;
+            if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 6 && !creatorTermsScrolledToEnd) {
+                creatorTermsScrolledToEnd = true;
+                document.getElementById("sub-read-terms").disabled = false;
+                document.getElementById("sub-confirm-auth").disabled = false;
+                const status = document.getElementById("creator-terms-status");
+                status.textContent = "✅ Leitura concluída. Marque ambas as caixas para submeter.";
+                status.classList.add("done");
+            }
+            updateSubmitGate();
+        }
+
+        function updateSubmitGate() {
+            document.getElementById("sub-submit-btn").disabled = !(
+                creatorTermsScrolledToEnd &&
+                document.getElementById("sub-read-terms").checked &&
+                document.getElementById("sub-confirm-auth").checked
+            );
+        }
+
+        function onSearchInput() { clearTimeout(searchTimeout); searchTimeout = setTimeout(() => { renderedCount = 0; renderApps(); }, 250); }
+
+        function onCategoryFormChange() {
+            const cat = document.getElementById("sub-category").value;
+            const feeInfo = CATEGORY_FEES[cat] || { tier: "Base (500 MT + ajuste)", fee: 500 };
+            document.getElementById("fee-tier-label").textContent = `Faixa: ${feeInfo.tier} · ${cat}`;
+            document.getElementById("fee-amount-display").textContent = `Taxa: ${feeInfo.fee} MT + Anuidade obrigatória`;
+            document.getElementById("sub-amount-sent").min = feeInfo.fee;
+            const container = document.getElementById("dynamic-fields-container");
+            container.innerHTML = "";
+            const fields = DYNAMIC_CATEGORY_CONFIG[cat] || (cat === "APK" ? DYNAMIC_CATEGORY_CONFIG["APK"] : []);
+            fields.forEach(f => {
+                const fg = document.createElement("div");
+                fg.className = "form-group";
+                fg.innerHTML = `<label>${f.label}</label>`;
+                if (f.options) {
+                    const select = document.createElement("select");
+                    select.id = f.id;
+                    f.options.forEach(opt => select.add(new Option(opt, opt)));
+                    fg.appendChild(select);
+                } else {
+                    const input = document.createElement("input");
+                    input.type = "text"; input.id = f.id; if (f.req) input.required = true;
+                    fg.appendChild(input);
+                }
+                container.appendChild(fg);
+            });
+        }
+
+        function handleSecretClick() {
+            const now = Date.now();
+            if (now - secretLastClickTime > 4000) secretClickCount = 0;
+            secretClickCount++; secretLastClickTime = now;
+            if (secretClickCount >= 6) {
+                secretClickCount = 0;
+                document.getElementById("admin-pin-input").value = "";
+                document.getElementById("admin-pin-modal").classList.add("active");
+            }
+        }
+
+        function verifyAdminPin(event) {
+            event.preventDefault();
+            const val = document.getElementById("admin-pin-input").value.trim();
+            if (!/^\d{12}$/.test(val) || val !== adminPin12) { alert("PIN Inválido."); return; }
+            isAdminLoggedIn = true;
+            recordAuditLog("Login ADM (12 dígitos) efectuado.");
+            closeModal(null, "admin-pin-modal");
+            renderAdminPanel();
+            document.getElementById("admin-panel-modal").classList.add("active");
+        }
+
+        function switchAdminTab(tabName, btn) {
+            document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".admin-tab-pane").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(`adm-tab-${tabName}`).classList.add("active");
+            renderAdminPanel();
+        }
+
+        function renderAdminPanel() { renderAdminMetrics(); renderAdminSubmissionsTable(); renderAdminTemplates(); renderBlacklist(); renderAuditLogs(); }
+        function renderAdminTemplates() { document.getElementById("admin-templates-list").innerHTML = ADMIN_TEMPLATES.map((tpl, i) => `<div class="template-card"><p style="font-size:11.5px; margin-bottom:6px;">${tpl}</p><button type="button" class="copy-btn" onclick="pushNotification(${i})">Disparar para todos</button></div>`).join(""); }
+        function pushNotification(index) { notifications.unshift({ id: Date.now(), text: ADMIN_TEMPLATES[index], date: "Agora" }); updateNotifBadge(); playBeep(); }
+        function sendCustomNotification() { const txt = document.getElementById("adm-custom-notif").value.trim(); if (!txt) return; notifications.unshift({ id: Date.now(), text: txt, date: "Agora" }); document.getElementById("adm-custom-notif").value = ""; updateNotifBadge(); playBeep(); }
+        function updateNotifBadge() { const badge = document.getElementById("notif-badge"); badge.textContent = notifications.length; badge.style.display = notifications.length ? "inline-flex" : "none"; }
+        function openNotificationsModal() { document.getElementById("notifications-list").innerHTML = notifications.map(n => `<div class="template-card"><div style="font-size:10px; color:var(--accent); font-weight:700;">${n.date}</div><div style="font-size:12px;">${n.text}</div></div>`).join(""); document.getElementById("notifications-modal").classList.add("active"); }
+        function openSupportModal() { document.getElementById("support-modal").classList.add("active"); }
+
+        async function adminDirectUpload(event) {
+            event.preventDefault();
+            const rawUrl = document.getElementById("adm-url").value.trim();
+            const urlCheck = isValidDirectFileUrl(rawUrl, false);
+            if (!urlCheck.ok) {
+                alert(`Link inválido: ${urlCheck.reason}`);
+                return;
+            }
+            const btn = document.getElementById("adm-upload-btn");
+            if (btn) btn.disabled = true;
+
+            const name = document.getElementById("adm-name").value.trim();
+            const compressedIcon = document.getElementById("adm-compressed-icon-data").value;
+            const guides = pendingAdmGuides.slice(0, 3);
+            const newItem = {
+                id: String(Date.now()),
+                category: document.getElementById("adm-cat").value,
+                name,
+                author: document.getElementById("adm-author").value.trim(),
+                email: "adm@mbm.mz",
+                device: "DEV-ADM-01",
+                album: document.getElementById("adm-album").value.trim(),
+                version: document.getElementById("adm-version").value.trim(),
+                size: document.getElementById("adm-size").value.trim(),
+                icon: compressedIcon || "logo-mbm.png",
+                downloadUrl: urlCheck.url,
+                description: document.getElementById("adm-desc").value.trim(),
+                status: "approved",
+                authTimestamp: new Date().toISOString(),
+                guides
+            };
+
+            const syncRes = await syncSupabaseAction({
+                id: newItem.id,
+                name: newItem.name,
+                author: newItem.author,
+                album: newItem.album,
+                category: newItem.category,
+                version: newItem.version,
+                size: newItem.size,
+                icon: newItem.icon,
+                download_url: newItem.downloadUrl,
+                description: newItem.description,
+                status: newItem.status,
+                size_mb: parseSizeToMb(newItem.size),
+                guides: newItem.guides,
+                updated_at: newItem.authTimestamp
+            });
+
+            apps.unshift(newItem);
+            saveAppsCache(apps);
+            recordAuditLog(`Upload directo ADM: ${name}`);
+            playBeep();
+            document.getElementById("admin-direct-form").reset();
+            resetAdminIconUploadPreview();
+            if (btn) btn.disabled = false;
+            renderAdminPanel(); renderedCount = 0; renderApps();
+
+            if (!syncRes.ok) {
+                alert(`Guardado apenas localmente por agora. Erro no Supabase: ${syncRes.error}`);
+            } else {
+                alert("Publicado e gravado permanentemente no Supabase para todos!");
+            }
+        }
+
+        function renderAdminSubmissionsTable() {
+            document.getElementById("admin-submissions-tbody").innerHTML = apps.map(item => `
+                <tr>
+                    <td><strong>${item.name}</strong><br><span style="font-size:9.5px; color:var(--text-muted);">${item.category}</span></td>
+                    <td>${item.author}<br><span style="font-size:9.5px; color:var(--text-muted);">${item.email || "-"} · ${item.device || "-"}</span></td>
+                    <td>TX: ${item.transactionId || "ADM"}<br><span style="font-size:9px; color:var(--text-muted);">${item.authTimestamp || "-"}</span></td>
+                    <td><span class="status-pill ${item.status}">${item.status}</span></td>
+                    <td><div class="table-btn-group">
+                        ${item.status !== "approved" ? `<button type="button" class="copy-btn" onclick="moderateSubmission('${item.id}', 'approved')">Aprovar</button>` : ""}
+                        ${item.status === "approved" ? `<button type="button" class="copy-btn warn" onclick="moderateSubmission('${item.id}', 'suspended')">Suspender</button>` : ""}
+                        <button type="button" class="copy-btn danger" onclick="banPermanent('${item.id}')">Banir</button>
+                    </div></td>
+                </tr>
+            `).join("");
+        }
+
+        async function moderateSubmission(id, nextStatus) {
+            const target = apps.find(a => a.id === id);
+            if (!target) return;
+            target.status = nextStatus;
+            saveAppsCache(apps);
+            const res = await syncSupabaseAction({ id: target.id, status: nextStatus, updated_at: new Date().toISOString() });
+            if (!res.ok) alert(`Erro ao atualizar estado no Supabase: ${res.error}`);
+            renderAdminPanel(); renderedCount = 0; renderApps();
+        }
+        function addBlacklistEntry(entry) { const norm = entry.trim().toLowerCase(); if (norm && !blacklist.includes(norm)) blacklist.push(norm); }
+        function addBlacklistManual() { const val = document.getElementById("ban-input").value; if (!val.trim()) return; addBlacklistEntry(val); document.getElementById("ban-input").value = ""; renderAdminPanel(); }
+        function banPermanent(id) { const target = apps.find(a => a.id === id); if (!target) return; addBlacklistEntry(target.email || ""); addBlacklistEntry(target.device || ""); apps = apps.filter(a => a.id !== id); saveAppsCache(apps); renderAdminPanel(); renderedCount = 0; renderApps(); }
+        function renderBlacklist() { document.getElementById("blacklist-list").innerHTML = blacklist.length ? blacklist.map(b => `<div class="template-card"><strong>Bloqueado:</strong> ${b}</div>`).join("") : '<p style="font-size:11.5px; color:var(--text-muted);">Lista negra vazia.</p>'; }
+        function renderAuditLogs() { document.getElementById("audit-logs-list").innerHTML = auditLogs.length ? auditLogs.map(l => `<div class="template-card"><strong>LOG #${l.code}</strong> · <span>${l.at}</span><div>${l.action}</div></div>`).join("") : '<p style="font-size:11.5px; color:var(--text-muted);">Sem logs registados nesta sessão.</p>'; }
+
+        function renderCategories() {
+            const bar = document.getElementById("category-bar");
+            const subSel = document.getElementById("sub-category");
+            const admSel = document.getElementById("adm-cat");
+            bar.innerHTML = ""; subSel.innerHTML = ""; admSel.innerHTML = "";
+            CATEGORIES_LIST.forEach((cat) => {
+                const btn = document.createElement("button");
+                btn.className = "cat-btn" + (cat === currentCategory ? " active" : "");
+                btn.textContent = cat;
+                btn.onclick = () => { currentCategory = cat; renderedCount = 0; renderCategories(); renderApps(); };
+                bar.appendChild(btn);
+                if (cat !== "Todos") { subSel.add(new Option(cat, cat)); admSel.add(new Option(cat, cat)); }
+            });
+            onCategoryFormChange();
+            syncFixedHeaderOffset();
+        }
+
+        function renderBreadcrumb() { document.getElementById("folder-breadcrumb").innerHTML = `<span class="crumb-current">${currentCategory}</span>`; }
+
+        function renderApps() {
+            const grid = document.getElementById("app-grid");
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+            renderBreadcrumb();
+            const approved = apps.filter(app => app.status === "approved" && (currentCategory === "Todos" || app.category === currentCategory) && (!query || app.name.toLowerCase().includes(query) || (app.author || "").toLowerCase().includes(query)));
+            if (!approved.length) { grid.innerHTML = '<div class="empty-msg">Nenhum item encontrado.</div>'; return; }
+            if (renderedCount === 0) grid.innerHTML = "";
+            const slice = approved.slice(renderedCount, renderedCount + BATCH_SIZE);
+            slice.forEach(app => grid.appendChild(createAppCard(app)));
+            renderedCount += slice.length;
+        }
+
+        function createAppCard(app) {
+            const scan = scanAppSecurity(app);
+            const card = document.createElement("div");
+            card.className = "app-card";
+            card.onclick = () => openModal(app);
+            card.innerHTML = `<div><div class="app-icon"><img src="${app.icon}" alt="${app.name}" onerror="this.style.display='none'"></div><div class="app-name">${app.name}</div><div class="app-version">${app.version}</div><span class="scan-pill ${scan.level}">${scan.badge}</span></div><button type="button" class="download-btn" onclick="openAppModalById('${app.id}', event)">Baixar</button>`;
+            return card;
+        }
+
+        function openAppModalById(id, event) {
+            if (event) event.stopPropagation();
+            const found = apps.find(a => String(a.id) === String(id));
+            if (found) openModal(found);
+        }
+
+        function openModal(app) {
+            activeAppIdForModal = app.id;
+            const scan = scanAppSecurity(app);
+            document.getElementById("modal-icon").innerHTML = `<img src="${app.icon}" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none'">`;
+            document.getElementById("modal-name").textContent = app.name;
+            document.getElementById("modal-category").textContent = app.category;
+            document.getElementById("modal-author").textContent = app.author;
+            document.getElementById("modal-album").textContent = app.album;
+            document.getElementById("modal-ver").textContent = app.version;
+            document.getElementById("modal-size").textContent = app.size || "10 MB";
+            document.getElementById("modal-desc").textContent = app.description || "";
+            document.getElementById("modal-scanner-report").innerHTML = `<span class="scan-pill ${scan.level}">${scan.badge}</span><div><strong>Análise de vírus:</strong> ${scan.summary}</div>`;
+            activeGuideSlides = buildGuideSlidesForApp(app);
+            guideSlideIndex = 0;
+            renderGuideCarousel();
+            renderComments();
+            document.getElementById("app-modal").classList.add("active");
+        }
+
+        function setRating(n) { selectedRating = n; document.querySelectorAll("#star-picker span").forEach((s, i) => s.classList.toggle("active", i < n)); }
+        function renderComments() { const list = commentsByApp[activeAppIdForModal] || []; document.getElementById("comments-list").innerHTML = list.map(c => `<div class="comment-card"><div class="comment-header"><span>${c.author}</span><span class="comment-stars">${"★".repeat(c.rating)}${"☆".repeat(5 - c.rating)}</span></div><div>${c.text}</div></div>`).join("") || '<p style="font-size:11px; color:var(--text-muted);">Ainda sem observações.</p>'; }
+        function submitComment(e) { e.preventDefault(); if (!activeAppIdForModal) return; if (!commentsByApp[activeAppIdForModal]) commentsByApp[activeAppIdForModal] = []; commentsByApp[activeAppIdForModal].unshift({ id: Date.now(), author: document.getElementById("comment-author").value.trim(), rating: selectedRating, text: document.getElementById("comment-text").value.trim(), reply: "" }); document.getElementById("comment-author").value = ""; document.getElementById("comment-text").value = ""; playBeep(); renderComments(); }
+
+        async function submitApp(event) {
+            event.preventDefault();
+            const rawUrl = document.getElementById("sub-url").value.trim();
+            const urlCheck = isValidDirectFileUrl(rawUrl, false);
+            if (!urlCheck.ok) {
+                alert(`Link inválido: ${urlCheck.reason}`);
+                return;
+            }
+            const compressed = document.getElementById("compressed-proof-data").value;
+            if (!compressed) { alert("Aguarde a compressão do comprovativo em WebP."); return; }
+            const newSub = {
+                id: String(Date.now()), name: document.getElementById("sub-name").value.trim(),
+                author: document.getElementById("sub-author").value.trim(), email: document.getElementById("sub-email").value.trim().toLowerCase(),
+                device: document.getElementById("sub-device").value.trim().toLowerCase(), album: document.getElementById("sub-album").value.trim(),
+                category: document.getElementById("sub-category").value, version: "N/A", size: document.getElementById("sub-size").value.trim(),
+                description: document.getElementById("sub-desc").value.trim(), icon: document.getElementById("compressed-icon-data").value || "logo-mbm.png",
+                downloadUrl: urlCheck.url, transactionId: document.getElementById("sub-tx-id").value.trim(),
+                proofDataUrl: compressed, authTimestamp: new Date().toISOString(), status: "pending",
+                guides: pendingSubGuides.slice(0, 3)
+            };
+            const syncRes = await syncSupabaseAction({
+                id: newSub.id, name: newSub.name, author: newSub.author, album: newSub.album,
+                category: newSub.category, version: newSub.version, size: newSub.size,
+                icon: newSub.icon, download_url: newSub.downloadUrl, description: newSub.description,
+                status: "pending", size_mb: parseSizeToMb(newSub.size),
+                guides: newSub.guides, updated_at: newSub.authTimestamp
+            });
+            apps.unshift(newSub);
+            saveAppsCache(apps);
+            recordAuditLog(`Submissão recebida: ${newSub.name}`);
+            playBeep();
+            if (!syncRes.ok) {
+                alert(`Submissão registada localmente. Aviso Supabase: ${syncRes.error}`);
+            } else {
+                alert("Submissão registada com timestamp no Supabase para auditoria do ADM!");
+            }
+            document.getElementById("submit-form").reset(); resetIconUploadPreview(); resetCreatorTermsGate();
+            closeModal(null, "submit-modal"); renderAdminPanel(); renderedCount = 0; renderApps();
+        }
+
+        function openTypePickerModal() {
+            const selectable = CATEGORIES_LIST.filter(c => c !== "Todos");
+            document.getElementById("picker-grid").innerHTML = selectable.map(cat => `<div class="picker-item" onclick="selectCategoryAndOpenForm('${cat.replace(/'/g, "\\'")}')"><strong>${cat}</strong><span>${(CATEGORY_FEES[cat] || { fee: 500 }).fee} MT</span></div>`).join("");
+            document.getElementById("type-picker-modal").classList.add("active");
+        }
+        function switchToTypePicker() { closeModal(null, "submit-modal"); openTypePickerModal(); }
+        function selectCategoryAndOpenForm(category) { document.getElementById("sub-category").value = category; onCategoryFormChange(); resetIconUploadPreview(); resetCreatorTermsGate(); closeModal(null, "type-picker-modal"); document.getElementById("submit-modal").classList.add("active"); }
+        function closeModal(event, id) { if (!event || event.target.id === id || event.target.classList.contains("close-btn")) document.getElementById(id).classList.remove("active"); }
+        function toggleTermsSection(e) { if (e) e.preventDefault(); const s = document.getElementById("termos-e-condicoes"); s.classList.toggle("active"); if (s.classList.contains("active")) s.scrollIntoView({ behavior: "smooth" }); }
+        function openTermsModal() { const s = document.getElementById("termos-e-condicoes"); s.classList.add("active"); s.scrollIntoView({ behavior: "smooth" }); }
+        async function copyAccountText(text, btn) { try { await navigator.clipboard.writeText(text); const prev = btn.textContent; btn.textContent = "Copiado"; setTimeout(() => { btn.textContent = prev; }, 1400); } catch (_) { alert(text); } }
+
+        window.addEventListener("resize", syncFixedHeaderOffset);
+        document.addEventListener("DOMContentLoaded", () => {
+            initTheme();
+            renderCategories();
+            renderApps();
+            renderAdminMetrics();
+            resetCreatorTermsGate();
+            updateNotifBadge();
+            updateFabCounter();
+            renderDrawerComments();
+            syncFixedHeaderOffset();
+            loadApprovedAppsFromSupabase();
+            checkForStoreUpdates(false);
+        });
+    </script>
+</body>
+</html>
